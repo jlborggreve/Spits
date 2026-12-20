@@ -1,0 +1,15 @@
+{
+  "name": "Spits",
+  "short_name": "Spits",
+  "description": "Leg wegen aan en houd de groeiende stad in beweging.",
+  "lang": "nl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3efe7",
+  "theme_color": "#f3efe7",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}

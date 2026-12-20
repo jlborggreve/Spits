@@ -1,0 +1,2214 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spits">
+<meta name="application-name" content="Spits">
+<meta name="theme-color" content="#f3efe7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#181c25" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<title>Spits</title>
+<style>
+:root{
+  --bg:#e4ddd0;--panel:rgba(255,253,248,.88);--panel2:#fffdf8;--fg:#2b2f38;--mute:#7b7f89;--line:rgba(43,47,56,.09);
+  --acc:#2b2f38;--accfg:#fff;--warn:#e5484d;--shadow:0 2px 10px rgba(50,40,20,.12);
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0e1117;--panel:rgba(33,38,50,.9);--panel2:#222735;--fg:#e9ebf1;--mute:#8e94a3;--line:rgba(255,255,255,.08);
+  --acc:#e9ebf1;--accfg:#151922;--warn:#ff5f63;--shadow:0 2px 12px rgba(0,0,0,.4);
+}}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-text-size-adjust:100%;
+  touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{position:fixed;inset:0}
+#cv{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
+button{appearance:none;-webkit-appearance:none;border:0;background:none;color:inherit;font:inherit;margin:0;padding:0;cursor:pointer;touch-action:none;-webkit-touch-callout:none}
+svg{display:block}
+.hud{position:absolute;z-index:5;display:flex;align-items:center;gap:8px;pointer-events:none}
+.hud>*{pointer-events:auto}
+#top{left:0;right:0;top:0;padding:calc(var(--sat) + 6px) calc(var(--sar) + 10px) 0 calc(var(--sal) + 10px)}
+.grow{flex:1;pointer-events:none!important}
+.pill{height:44px;border-radius:22px;background:var(--panel);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:7px;padding:0 14px;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill svg{width:22px;height:22px}
+#pWeek{padding:0 12px 0 10px;font-size:15px}
+#pWeek svg{width:26px;height:26px}
+@media (max-width:400px){#pWeek .wl{display:none}#top{gap:6px}.pill{padding:0 12px}}
+.seg{display:flex;height:44px;border-radius:22px;background:var(--panel);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--shadow);padding:0;gap:0}
+.seg button{min-width:44px;height:44px;border-radius:22px;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.seg button svg{width:18px;height:18px}
+.seg button.on{background:var(--acc);color:var(--accfg)}
+.round{width:44px;height:44px;border-radius:22px;background:var(--panel);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center}
+.round svg{width:22px;height:22px}
+#bar{left:50%;bottom:calc(var(--sab) + 10px);transform:translateX(-50%);width:max-content;padding:5px;border-radius:28px;background:var(--panel);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--shadow);gap:4px;flex-wrap:wrap;justify-content:center;
+  max-width:calc(100vw - var(--sal) - var(--sar) - 16px)}
+#bar .tool,#bar .item,#bar .inv{position:relative;width:46px;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center}
+#bar .inv{width:auto;min-width:62px;padding:0 10px 0 8px;gap:4px;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;background:var(--line)}
+#bar svg{width:26px;height:26px}
+#bar .inv svg{width:22px;height:22px}
+#bar .tool.on{background:var(--acc);color:var(--accfg)}
+#bar .tool.dis{opacity:.35}
+#bar .sep{width:1px;height:30px;background:var(--line);margin:0 2px}
+#bar .item .n{position:absolute;right:-1px;top:-1px;min-width:19px;height:19px;border-radius:10px;background:var(--acc);color:var(--accfg);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px}
+#bar .item.off{display:none}
+#bar .item.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.flash{animation:flash .6s ease 2}
+@keyframes flash{50%{background:var(--warn);color:#fff}}
+@keyframes pop{0%{transform:scale(.4)}100%{transform:scale(1)}}
+@media (orientation:landscape) and (max-height:520px){
+  #bar{left:auto;bottom:auto;right:calc(var(--sar) + 8px);top:calc(var(--sat) + 60px);transform:none;flex-direction:column;width:auto;
+    max-height:calc(100% - var(--sat) - var(--sab) - 68px);max-width:none;align-content:flex-end}
+  #bar .sep{width:30px;height:1px;margin:2px 0}
+  #bar .inv{min-width:46px;padding:0 4px;flex-direction:column;gap:0;font-size:13px;height:50px}
+  #bar .inv svg{width:18px;height:18px}
+}
+.chip{position:absolute;z-index:6;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);top:calc(var(--sat) + 60px);background:var(--panel);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--shadow);border-radius:18px;padding:9px 16px;font-weight:600;font-size:14px;pointer-events:none;white-space:nowrap}
+.toast{position:absolute;z-index:7;left:50%;top:calc(var(--sat) + 104px);transform:translate(-50%,-8px);opacity:0;transition:opacity .2s,transform .2s;
+  background:var(--acc);color:var(--accfg);border-radius:16px;padding:10px 16px;font-size:14px;font-weight:600;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.banner{position:absolute;z-index:7;left:50%;transform:translateX(-50%);width:max-content;top:calc(var(--sat) + 60px);display:flex;align-items:center;gap:10px;
+  background:var(--panel);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--shadow);border-radius:22px;padding:4px 4px 4px 16px;font-size:14px;font-weight:600;max-width:calc(100vw - 20px)}
+.banner button{height:44px;border-radius:22px;background:var(--line);padding:0 16px;font-weight:700}
+.ghost{position:absolute;z-index:30;width:52px;height:52px;margin:-62px 0 0 -26px;border-radius:26px;background:var(--acc);color:var(--accfg);display:flex;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.ghost svg{width:28px;height:28px}
+.hidden{display:none!important}
+body.nogame .hud{visibility:hidden}
+.overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+  padding:calc(var(--sat) + 14px) calc(var(--sar) + 14px) calc(var(--sab) + 14px) calc(var(--sal) + 14px);
+  background:rgba(25,20,12,.30);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);animation:fade .2s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.card{width:min(390px,100%);max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:var(--panel2);border-radius:26px;padding:22px 20px 20px;box-shadow:0 12px 40px rgba(0,0,0,.22);animation:rise .25s cubic-bezier(.2,1.2,.4,1)}
+@keyframes rise{from{transform:translateY(14px) scale(.97)}to{transform:none}}
+.card h1{margin:0;font-size:40px;letter-spacing:-1px;line-height:1}
+.card h2{margin:0 0 4px;font-size:24px;letter-spacing:-.4px}
+.card p{margin:6px 0;color:var(--mute);font-size:15px;line-height:1.4}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.logo svg{width:48px;height:48px}
+.big{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:16px;background:var(--acc);color:var(--accfg);font-weight:700;font-size:17px;margin-top:10px;padding:0 14px}
+.big.alt{background:var(--line);color:var(--fg)}
+.row{display:flex;gap:8px}
+.row .big{flex:1}
+.stats{display:flex;gap:10px;margin-top:14px}
+.stat{flex:1;background:var(--line);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--mute);font-weight:600}
+.choice{display:flex;gap:14px;align-items:center;width:100%;padding:14px;border-radius:18px;background:var(--line);text-align:left;margin-top:10px;min-height:68px}
+.choice .ic{width:48px;height:48px;border-radius:24px;background:var(--acc);color:var(--accfg);display:flex;align-items:center;justify-content:center;flex:none}
+.choice .ic svg{width:28px;height:28px}
+.choice b{display:block;font-size:17px}
+.choice span{display:block;font-size:13px;color:var(--mute);margin-top:2px;line-height:1.3}
+.gain{display:inline-flex;align-items:center;gap:6px;background:var(--line);border-radius:12px;padding:6px 12px;font-weight:700;margin:6px 0 2px}
+.gain svg{width:18px;height:18px}
+.score{font-size:64px;font-weight:800;letter-spacing:-2px;line-height:1;margin:10px 0 2px;font-variant-numeric:tabular-nums}
+.tip{min-height:120px;display:flex;flex-direction:column;justify-content:center}
+.tip .num{font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
+.tip p{color:var(--fg);font-size:17px;line-height:1.45}
+.dots{display:flex;gap:6px;justify-content:center;margin:10px 0 2px}
+.dots i{width:7px;height:7px;border-radius:4px;background:var(--line)}
+.dots i.on{background:var(--acc)}
+.foot{margin-top:14px;font-size:12px;color:var(--mute);text-align:center}
+.list{margin:10px 0 0;padding:0;list-style:none;font-size:14px}
+.list li{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.list li:last-child{border-bottom:0}
+</style>
+</head>
+<body class="nogame">
+<canvas id="cv"></canvas>
+
+<div id="top" class="hud">
+  <div class="pill" id="pScore" title="Voltooide ritten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="9" rx="3"/><path d="M7 8l2-3h6l2 3"/><circle cx="7.5" cy="17" r="1.6" fill="currentColor"/><circle cx="16.5" cy="17" r="1.6" fill="currentColor"/></svg><span id="score">0</span></div>
+  <div class="pill" id="pWeek"><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="9" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="4"/><circle id="weekArc" cx="13" cy="13" r="9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="56.55" stroke-dashoffset="56.55" transform="rotate(-90 13 13)"/></svg><span><span class="wl">Week </span><span id="week">1</span></span></div>
+  <div class="grow"></div>
+  <div class="seg" id="speed">
+    <button id="bPause" aria-label="Pauze"><svg id="icPause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg></button>
+    <button id="b1" aria-label="Normale snelheid">1×</button>
+    <button id="b2" aria-label="Dubbele snelheid">2×</button>
+  </div>
+  <button class="round" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+</div>
+
+<div id="bar" class="hud">
+  <button class="tool" id="bErase" aria-label="Gum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M14.5 4.5l5 5-9 9H6l-2.5-2.5a1.4 1.4 0 010-2z"/><path d="M9.5 9.5l5 5M10 18.5h9"/></svg></button>
+  <button class="tool" id="bUndo" aria-label="Ongedaan maken"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4.5 11.5 9 16"/><path d="M5 11.5h9a5 5 0 010 10h-2"/></svg></button>
+  <div class="sep"></div>
+  <div class="inv" id="iRoad" title="Wegtegels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3L4 21M17 3l3 18"/><path d="M12 4v3M12 10.5v3M12 17v3" stroke-width="2.4"/></svg><span id="nRoad">0</span></div>
+  <div id="items" style="display:contents"></div>
+</div>
+
+<div id="chip" class="chip hidden">Gepauzeerd · tik 1× om verder te spelen</div>
+<div id="toast" class="toast"></div>
+<div id="hwyBanner" class="banner hidden"><span>Sleep vanaf het witte punt naar het tweede eindpunt</span><button id="hwyCancel">Annuleer</button></div>
+<div id="ghost" class="ghost hidden"></div>
+
+<div id="ovMenu" class="overlay hidden"><div class="card" id="menuCard"></div></div>
+<div id="ovUp" class="overlay hidden"><div class="card" id="upCard"></div></div>
+<div id="ovOver" class="overlay hidden"><div class="card" id="overCard"></div></div>
+<div id="ovTips" class="overlay hidden"><div class="card" id="tipsCard"></div></div>
+<div id="probe" style="position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>
+
+<script>
+(function () {
+'use strict';
+
+/* =====================================================================
+   KERN: kaart, wegengraaf, routes, verkeer, spawns (geen DOM)
+   ===================================================================== */
+const W = 48, H = 48, N = W * H, TAU = Math.PI * 2;
+const WEEK = 60;                        // seconden per speelweek
+const CAR_LEN = 0.32, CAR_W = 0.18, GAP = 0.08, LANE = 0.12, JR = 0.30;
+const RR = 0.28, RSTOP = 0.54, REXIT = 0.42, RALPHA = Math.atan2(LANE, RR), RGAP = (CAR_LEN + 0.07) / RR;
+const V_ROAD = 2.1, V_HWY = 4.0, V_LINK = 1.3, V_RING = 1.5;
+const ACC = 3.2, DEC = 6.5, LOOK = 3.2;
+const MAX_CARS = 260, OVER_T = 45, BLEND = 0.16;
+const GRASS = 0, WATER = 1, MOUNT = 2;
+const E_ROAD = 0, E_LINK = 1, E_BRIDGE = 2, E_TUNNEL = 3, E_HWY = 4;
+const K_RB = 1, K_LIGHT = 2;
+const COLORS = 6;
+const COLOR_T = [0, 70, 170, 290, 430, 600];
+const ITEM_KEYS = ['bridge', 'tunnel', 'rb', 'light', 'hwy'];
+const EDGE_ITEM = { 2: 'bridge', 3: 'tunnel', 4: 'hwy' };
+
+const mod = (a, m) => ((a % m) + m) % m;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const ek = (a, b) => a < b ? a * N + b : b * N + a;
+const dk = (a, b) => a * N + b;
+const tX = t => t % W, tY = t => (t / W) | 0;
+const cX = t => t % W + 0.5, cY = t => ((t / W) | 0) + 0.5;
+const idx = (x, y) => y * W + x;
+
+/* ---------- RNG (deterministisch, opslaanbaar) ---------- */
+function xmur3(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+  return function () { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return (h ^= h >>> 16) >>> 0; };
+}
+class RNG {
+  constructor(seed, state) {
+    if (state) { this.s = state.slice(); return; }
+    const h = xmur3(String(seed)); this.s = [h(), h(), h(), h()];
+    for (let i = 0; i < 12; i++) this.next();
+  }
+  next() {
+    const s = this.s; let a = s[0] | 0, b = s[1] | 0, c = s[2] | 0, d = s[3] | 0;
+    const t = (((a + b) | 0) + d) | 0; d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0;
+    c = (c << 21) | (c >>> 11); c = (c + t) | 0; s[0] = a; s[1] = b; s[2] = c; s[3] = d;
+    return (t >>> 0) / 4294967296;
+  }
+  int(n) { return Math.floor(this.next() * n); }
+  range(a, b) { return a + this.next() * (b - a); }
+}
+
+/* ---------- binaire heap ---------- */
+class Heap {
+  constructor() { this.k = []; this.v = []; }
+  clear() { this.k.length = 0; this.v.length = 0; }
+  get size() { return this.k.length; }
+  push(key, val) {
+    const k = this.k, v = this.v; let i = k.length; k.push(key); v.push(val);
+    while (i > 0) { const p = (i - 1) >> 1; if (k[p] <= key) break; k[i] = k[p]; v[i] = v[p]; i = p; }
+    k[i] = key; v[i] = val;
+  }
+  topKey() { return this.k[0]; }
+  pop() {
+    const k = this.k, v = this.v, top = v[0]; const lk = k.pop(), lv = v.pop(); const n = k.length;
+    if (n > 0) {
+      let i = 0;
+      for (;;) { const l = 2 * i + 1; if (l >= n) break; const r = l + 1; const m = (r < n && k[r] < k[l]) ? r : l; if (k[m] >= lk) break; k[i] = k[m]; v[i] = v[m]; i = m; }
+      k[i] = lk; v[i] = lv;
+    }
+    return top;
+  }
+}
+
+/* ---------- terrein ---------- */
+function genTerrain(seed) {
+  const r = new RNG(seed + '|terrain'); const ter = new Uint8Array(N);
+  const CXm = W / 2, CYm = H / 2;
+  const set = (x, y, v) => { if (x >= 0 && y >= 0 && x < W && y < H) ter[idx(x, y)] = v; };
+  if (r.next() < 0.82) {                                    // rivier
+    const vert = r.next() < 0.5, side = r.next() < 0.5 ? -1 : 1;
+    const base = (vert ? CXm : CYm) + side * r.range(4, 8);
+    let pos = base + r.range(-1.5, 1.5), drift = 0, wide = r.next() < 0.3;
+    const len = vert ? H : W, lim = vert ? W : H;
+    for (let k = 0; k < len; k++) {
+      drift = drift * 0.82 + r.range(-0.45, 0.45);
+      const np = clamp(pos + drift + (base - pos) * 0.05, 2, lim - 3);
+      if (r.next() < 0.06) wide = !wide;
+      const a = Math.round(pos), b = Math.round(np);
+      for (let p = Math.min(a, b); p <= Math.max(a, b); p++) {
+        if (vert) { set(p, k, WATER); if (wide) set(p + 1, k, WATER); }
+        else { set(k, p, WATER); if (wide) set(k, p + 1, WATER); }
+      }
+      pos = np;
+    }
+  }
+  const nl = r.int(3);                                       // meren
+  for (let i = 0; i < nl; i++) {
+    let lx, ly, tries = 0;
+    do { lx = r.range(5, W - 5); ly = r.range(5, H - 5); tries++; } while (Math.hypot(lx - CXm, ly - CYm) < 8.5 && tries < 60);
+    const rad = r.range(1.6, 3.3), ph = r.range(0, TAU), ex = r.range(0.75, 1.3);
+    for (let y = Math.floor(ly - rad - 3); y <= ly + rad + 3; y++) for (let x = Math.floor(lx - rad - 3); x <= lx + rad + 3; x++) {
+      const dx = (x + 0.5 - lx) * ex, dy = (y + 0.5 - ly) / ex, ang = Math.atan2(dy, dx);
+      if (Math.hypot(dx, dy) < rad * (1 + 0.22 * Math.sin(ang * 3 + ph))) set(x, y, WATER);
+    }
+  }
+  const nm = 1 + r.int(3);                                   // bergen
+  for (let i = 0; i < nm; i++) {
+    let mx, my, tries = 0;
+    do { mx = r.range(4, W - 4); my = r.range(4, H - 4); tries++; } while (Math.hypot(mx - CXm, my - CYm) < 8 && tries < 60);
+    const dir = r.range(0, TAU), parts = 2 + r.int(3);
+    for (let p = 0; p < parts; p++) {
+      const px = mx + Math.cos(dir) * p * 1.8, py = my + Math.sin(dir) * p * 1.8, rad = r.range(1.3, 2.6), ph = r.range(0, TAU);
+      for (let y = Math.floor(py - rad - 2); y <= py + rad + 2; y++) for (let x = Math.floor(px - rad - 2); x <= px + rad + 2; x++) {
+        if (x < 0 || y < 0 || x >= W || y >= H) continue;
+        const dx = x + 0.5 - px, dy = y + 0.5 - py, ang = Math.atan2(dy, dx);
+        if (Math.hypot(dx, dy) < rad * (1 + 0.25 * Math.sin(ang * 2 + ph)) && ter[idx(x, y)] === GRASS && Math.hypot(x + 0.5 - CXm, y + 0.5 - CYm) >= 6) set(x, y, MOUNT);
+      }
+    }
+  }
+  return ter;
+}
+
+/* ---------- toestand ---------- */
+let G = null;
+const RT = {
+  lanes: new Map(), laneKeys: [], reqs: new Map(), reqKeys: [], locks: new Map(), rings: new Map(), lightSt: new Map(),
+  entered: new Set(), pathCache: new Map(), cong: new Map(), congT: 0,
+  gridHead: new Int32Array(N), gridNext: new Int32Array(MAX_CARS + 32), driving: [],
+  rq: [], walk: 0, dlT: 0, dispT: 0, act: null, stroke: null
+};
+function resetRT() {
+  RT.lanes.clear(); RT.laneKeys.length = 0; RT.reqs.clear(); RT.reqKeys.length = 0; RT.locks.clear(); RT.rings.clear(); RT.lightSt.clear();
+  RT.entered.clear(); RT.pathCache.clear(); RT.cong.clear(); RT.congT = 0; RT.driving.length = 0; RT.rq.length = 0;
+  RT.dlT = 0; RT.dispT = 0; RT.act = null; RT.stroke = null;
+}
+function emit(t, o) { if (!G) return; const e = o || {}; e.t = t; G.ev.push(e); if (G.ev.length > 300) G.ev.splice(0, G.ev.length - 300); }
+
+function initBounds(aspect) {
+  const a = clamp(aspect || 0.6, 0.5, 2.0);
+  const w = Math.round(clamp(Math.sqrt(165 * a), 9, 19)), h = Math.round(clamp(165 / w, 9, 18));
+  const x0 = Math.round(W / 2 - w / 2), y0 = Math.round(H / 2 - h / 2);
+  return { x0, y0, x1: x0 + w, y1: y0 + h };
+}
+function growBounds() {
+  const b = G.bounds, wideX = G.aspect >= 1;
+  const both = G.week % 3 === 0;
+  if (wideX || both) { b.x0--; b.x1++; }
+  if (!wideX || both) { b.y0--; b.y1++; }
+  b.x0 = Math.max(1, b.x0); b.y0 = Math.max(1, b.y0); b.x1 = Math.min(W - 1, b.x1); b.y1 = Math.min(H - 1, b.y1);
+  G.boundsVer++;
+}
+const inB = (x, y) => { const b = G.bounds; return x >= b.x0 && y >= b.y0 && x < b.x1 && y < b.y1; };
+const inBt = t => inB(tX(t), tY(t));
+
+function baseState(seed, daily, aspect) {
+  const st = {
+    v: 1, seed: String(seed), daily: !!daily, aspect: clamp(aspect || 0.6, 0.5, 2), time: 0, score: 0, over: false, overDest: 0,
+    week: 0, nextWeekT: WEEK, pend: null, ter: genTerrain(String(seed)), rng: new RNG(seed + '|game'), bounds: initBounds(aspect), boundsVer: 1,
+    comp: null, compW: null, road: new Uint8Array(N), nodeK: new Uint8Array(N), occ: new Int32Array(N), owner: new Int32Array(N), span: new Int32Array(N),
+    doorMap: new Map(), adj: Array.from({ length: N }, () => []), edges: new Map(), specials: new Map(), nextSid: 1,
+    B: [null], houses: [], dests: [], cars: [], nextCar: 1,
+    inv: { road: 32, bridge: 0, tunnel: 0, rb: 0, light: 0, hwy: 0 },
+    colorIdx: 0, colorRetry: 0, nextDestT: 190, houseT: 7, graphVer: 1, seenVer: 0, undo: [], ev: [],
+    stats: { ghost: 0, trips: 0, reroute: 0, fade: 0 }
+  };
+  st.comp = landComps(st.ter, false); st.compW = landComps(st.ter, true);
+  return st;
+}
+function landComps(ter, waterOnly) {
+  const comp = new Int32Array(N).fill(-1); let n = 0; const st = [];
+  for (let t0 = 0; t0 < N; t0++) {
+    if (comp[t0] >= 0 || ter[t0] === WATER || (!waterOnly && ter[t0] === MOUNT)) continue;
+    comp[t0] = n; st.push(t0);
+    while (st.length) {
+      const t = st.pop(), x = tX(t), y = tY(t);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const v = idx(xx, yy);
+        if (comp[v] >= 0 || ter[v] === WATER || (!waterOnly && ter[v] === MOUNT)) continue; comp[v] = n; st.push(v);
+      }
+    }
+    n++;
+  }
+  return comp;
+}
+function newGame(seed, daily, aspect) {
+  G = baseState(seed, daily, aspect); resetRT();
+  if (terrainNear(WATER, 3)) G.inv.bridge = 1;
+  spawnUpdate(0);
+  return G;
+}
+function terrainNear(kind, margin) {
+  const b = G.bounds;
+  for (let y = Math.max(0, b.y0 - margin); y < Math.min(H, b.y1 + margin); y++)
+    for (let x = Math.max(0, b.x0 - margin); x < Math.min(W, b.x1 + margin); x++) if (G.ter[idx(x, y)] === kind) return true;
+  return false;
+}
+
+/* ---------- graaf ---------- */
+function edgeV(e) { return e.kind === E_HWY ? V_HWY : e.kind === E_LINK ? V_LINK : V_ROAD; }
+function mkEdge(a, b, kind, sid) {
+  const k = ek(a, b); let e = G.edges.get(k); if (e) return e;
+  const len = kind === E_LINK ? 1 : Math.hypot(cX(b) - cX(a), cY(b) - cY(a));
+  e = { a, b, kind, len, sid: sid || 0 }; G.edges.set(k, e); G.adj[a].push(e); G.adj[b].push(e);
+  G.graphVer++; return e;
+}
+function rmEdge(e) {
+  if (G.edges.get(ek(e.a, e.b)) !== e) return;
+  G.edges.delete(ek(e.a, e.b));
+  let l = G.adj[e.a], i = l.indexOf(e); if (i >= 0) l.splice(i, 1);
+  l = G.adj[e.b]; i = l.indexOf(e); if (i >= 0) l.splice(i, 1);
+  G.graphVer++;
+}
+const other = (e, u) => e.a === u ? e.b : e.a;
+function bldNodeForDoor(b, door) {
+  if (b.kind === 'h') return b.door === door ? b.t : -1;
+  for (const en of b.ents) if (en.door === door) return en.inner;
+  return -1;
+}
+function doorAdd(t, bid) { let a = G.doorMap.get(t); if (!a) { a = []; G.doorMap.set(t, a); } a.push(bid); }
+function doorLink(t, on) {
+  const list = G.doorMap.get(t); if (!list) return;
+  for (const bid of list) {
+    const b = G.B[bid]; const node = bldNodeForDoor(b, t); if (node < 0) continue;
+    if (on) mkEdge(node, t, E_LINK, 0); else { const e = G.edges.get(ek(node, t)); if (e) rmEdge(e); }
+  }
+}
+
+/* ---------- acties met undo ---------- */
+function rec(op) { if (RT.act) RT.act.ops.push(op); }
+function invAdd(k, d) { G.inv[k] += d; rec({ o: 'i', k, d }); }
+function tileOn(t) { G.road[t] = 1; rec({ o: 't', t, on: 1 }); doorLink(t, true); G.graphVer++; }
+function tileOff(t) { doorLink(t, false); G.road[t] = 0; rec({ o: 't', t, on: 0 }); G.graphVer++; }
+function edgeOn(a, b, kind, sid) { const e = mkEdge(a, b, kind, sid); rec({ o: 'e', a, b, kind, sid: sid || 0, on: 1 }); return e; }
+function edgeOff(e) { rmEdge(e); rec({ o: 'e', a: e.a, b: e.b, kind: e.kind, sid: e.sid, on: 0 }); }
+function nodeSet(t, k) { const p = G.nodeK[t]; G.nodeK[t] = k; rec({ o: 'n', t, p, k }); G.graphVer++; }
+function ownerSet(t, s) { const p = G.owner[t]; G.owner[t] = s; rec({ o: 'w', t, p, s }); }
+function specialOn(sp) { G.specials.set(sp.sid, sp); for (const t of sp.span) G.span[t] = sp.sid; rec({ o: 's', sp, on: 1 }); }
+function specialOff(sp) { G.specials.delete(sp.sid); for (const t of sp.span) if (G.span[t] === sp.sid) G.span[t] = 0; rec({ o: 's', sp, on: 0 }); }
+
+function revertOps(ops) {
+  for (let i = ops.length - 1; i >= 0; i--) {
+    const op = ops[i];
+    switch (op.o) {
+      case 'i': G.inv[op.k] -= op.d; break;
+      case 't': if (op.on) { doorLink(op.t, false); G.road[op.t] = 0; } else { G.road[op.t] = 1; doorLink(op.t, true); } break;
+      case 'e': if (op.on) { const e = G.edges.get(ek(op.a, op.b)); if (e) rmEdge(e); } else mkEdge(op.a, op.b, op.kind, op.sid); break;
+      case 'n': G.nodeK[op.t] = op.p; break;
+      case 'w': G.owner[op.t] = op.p; break;
+      case 's': if (op.on) { G.specials.delete(op.sp.sid); for (const t of op.sp.span) if (G.span[t] === op.sp.sid) G.span[t] = 0; }
+                else { G.specials.set(op.sp.sid, op.sp); for (const t of op.sp.span) G.span[t] = op.sp.sid; } break;
+    }
+  }
+  G.graphVer++;
+}
+function beginAct(kind) { RT.act = { kind, ops: [] }; }
+function commitAct() {
+  const a = RT.act; RT.act = null;
+  if (a && a.ops.length) { G.undo.push(a); if (G.undo.length > 40) G.undo.shift(); return true; }
+  return false;
+}
+function canUndo() { return !!(G && G.undo.length); }
+function undo() {
+  if (!G || !G.undo.length) return { ok: false, msg: 'Niets om ongedaan te maken' };
+  const a = G.undo[G.undo.length - 1];
+  const need = {};
+  for (const op of a.ops) {
+    if (op.o === 'i') need[op.k] = (need[op.k] || 0) + op.d;
+    if (op.o === 't' && !op.on && G.occ[op.t]) return { ok: false, msg: 'Kan niet: er staat nu een gebouw' };
+  }
+  for (const k in need) if (G.inv[k] - need[k] < 0) return { ok: false, msg: k === 'road' ? 'Niet genoeg wegtegels om dit terug te zetten' : 'Onderdeel al opnieuw gebruikt' };
+  G.undo.pop(); revertOps(a.ops); return { ok: true };
+}
+
+/* ---------- wegen tekenen ---------- */
+function buildable(t) { return inBt(t) && G.ter[t] === GRASS && !G.occ[t] && !G.span[t]; }
+function startTileFor(t) {
+  if (t < 0 || t >= N) return -1;
+  const bid = G.occ[t];
+  if (bid) {
+    const b = G.B[bid];
+    if (b.kind === 'h') return b.door;
+    let best = -1, bd = 1e9;
+    for (const en of b.ents) { const d = Math.hypot(cX(en.inner) - cX(t), cY(en.inner) - cY(t)); if (d < bd) { bd = d; best = en.door; } }
+    return best;
+  }
+  return t;
+}
+function ensureRoad(t) {
+  if (G.road[t]) return true;
+  if (!buildable(t)) return false;
+  if (G.inv.road <= 0) { emit('noroad'); return false; }
+  invAdd('road', -1); tileOn(t); emit('road', { x: cX(t), y: cY(t) }); return true;
+}
+function tryStep(a, b) {
+  if (a === b) return true;
+  const ax = tX(a), ay = tY(a), bx = tX(b), by = tY(b);
+  if (Math.abs(ax - bx) > 1 || Math.abs(ay - by) > 1) return false;
+  if (!inB(bx, by) || G.occ[b]) return false;
+  if (!G.road[b] && !buildable(b)) return false;
+  if (ax !== bx && ay !== by) {
+    const c1 = idx(bx, ay), c2 = idx(ax, by);
+    if (G.ter[c1] !== GRASS || G.ter[c2] !== GRASS) return false;
+    const x = G.edges.get(ek(c1, c2)); if (x && x.kind !== E_HWY) return false;
+  }
+  const ex = G.edges.get(ek(a, b));
+  if (ex) return ex.kind !== E_LINK;
+  if (!ensureRoad(b)) return false;
+  edgeOn(a, b, E_ROAD, 0); return true;
+}
+function stepToward(from, to, fn) {
+  let cur = from, guard = 0;
+  while (cur !== to && guard++ < 200) {
+    const dx = Math.sign(tX(to) - tX(cur)), dy = Math.sign(tY(to) - tY(cur));
+    const nx = idx(tX(cur) + dx, tY(cur) + dy);
+    if (!fn(cur, nx)) return cur;
+    cur = nx;
+  }
+  return cur;
+}
+function strokeBegin(t) { if (!G || G.over) return; beginAct('draw'); RT.stroke = { start: startTileFor(t), last: -1, raw: t }; }
+function strokeTo(t) {
+  const S = RT.stroke; if (!S || t < 0 || t >= N) return;
+  if (S.last < 0) {
+    if (t === S.raw) return;
+    const st = S.start; if (st < 0) { S.start = startTileFor(t); S.raw = t; return; }
+    if (G.road[st] || ensureRoad(st)) S.last = st; else { S.start = startTileFor(t); S.raw = t; return; }
+  }
+  const tgt = G.occ[t] ? startTileFor(t) : t;
+  S.last = stepToward(S.last, tgt, tryStep);
+}
+function strokeEnd() { RT.stroke = null; return commitAct(); }
+function strokeCancel() { if (RT.act) { revertOps(RT.act.ops); RT.act = null; } RT.stroke = null; }
+
+/* ---------- gummen ---------- */
+function eraseSpecial(sp) {
+  if (!sp || !G.specials.has(sp.sid)) return;
+  const e = G.edges.get(ek(sp.a, sp.b)); if (e && e.sid === sp.sid) edgeOff(e);
+  specialOff(sp);
+  for (const t of [sp.a, sp.b]) {
+    if (G.owner[t] !== sp.sid) continue;
+    for (const e2 of G.adj[t].slice()) { if (e2.kind === E_LINK) continue; if (e2.sid) eraseSpecial(G.specials.get(e2.sid)); else edgeOff(e2); }
+    if (G.nodeK[t]) { const k = G.nodeK[t] === K_RB ? 'rb' : 'light'; nodeSet(t, 0); invAdd(k, 1); }
+    ownerSet(t, 0); tileOff(t);
+  }
+  invAdd(EDGE_ITEM[sp.kind], 1);
+}
+function eraseTile(t) {
+  if (t < 0 || t >= N) return false;
+  if (G.span[t]) { eraseSpecial(G.specials.get(G.span[t])); emit('erase'); return true; }
+  if (!G.road[t]) return false;
+  if (G.owner[t]) { eraseSpecial(G.specials.get(G.owner[t])); emit('erase'); return true; }
+  for (const e of G.adj[t].slice()) { if (e.kind === E_LINK) continue; if (e.sid) eraseSpecial(G.specials.get(e.sid)); else edgeOff(e); }
+  if (!G.road[t]) { emit('erase'); return true; }
+  if (G.nodeK[t]) { const k = G.nodeK[t] === K_RB ? 'rb' : 'light'; nodeSet(t, 0); invAdd(k, 1); }
+  tileOff(t); invAdd('road', 1); emit('erase', { x: cX(t), y: cY(t) });
+  return true;
+}
+function eraseBegin(t) { if (!G || G.over) return; beginAct('erase'); RT.stroke = { last: t }; eraseTile(t); }
+function eraseTo(t) {
+  const S = RT.stroke; if (!S || t < 0 || t >= N) return;
+  if (S.last < 0 || S.last >= N) { S.last = t; eraseTile(t); return; }
+  S.last = stepToward(S.last, t, (a, b) => { eraseTile(b); return true; });
+}
+function eraseEnd() { RT.stroke = null; return commitAct(); }
+
+/* ---------- speciale onderdelen ---------- */
+function endpointOK(t) { return t >= 0 && t < N && inBt(t) && (G.road[t] ? !G.span[t] : buildable(t)); }
+function spanSearch(t, kind, maxLen) {
+  let best = null;
+  for (const [dx, dy] of [[1, 0], [0, 1]]) {
+    let x = tX(t), y = tY(t);
+    while (x >= 0 && y >= 0 && x < W && y < H && G.ter[idx(x, y)] === kind) { x -= dx; y -= dy; }
+    const a = (x >= 0 && y >= 0) ? idx(x, y) : -1;
+    x = tX(t); y = tY(t);
+    while (x >= 0 && y >= 0 && x < W && y < H && G.ter[idx(x, y)] === kind) { x += dx; y += dy; }
+    const b = (x < W && y < H) ? idx(x, y) : -1;
+    if (a < 0 || b < 0) continue;
+    const span = []; for (let s = 1; ; s++) { const st = idx(tX(a) + dx * s, tY(a) + dy * s); if (st === b) break; span.push(st); }
+    if (span.length > maxLen) continue;
+    if (span.some(s => G.span[s])) continue;
+    if (!endpointOK(a) || !endpointOK(b) || G.edges.has(ek(a, b))) continue;
+    if (!best || span.length < best.span.length) best = { a, b, span };
+  }
+  return best;
+}
+function placeCheck(k, t, t2) {
+  if (!G || G.over) return { ok: false };
+  if (!(G.inv[k] > 0)) return { ok: false, msg: 'Geen ' + ITEM_NAME[k].toLowerCase() + ' meer' };
+  if (t < 0 || t >= N) return { ok: false };
+  if (k === 'bridge' || k === 'tunnel') {
+    const kind = k === 'bridge' ? WATER : MOUNT;
+    if (G.ter[t] !== kind) return { ok: false, msg: k === 'bridge' ? 'Een brug leg je over water' : 'Een tunnel leg je door een berg' };
+    const sp = spanSearch(t, kind, k === 'bridge' ? 5 : 7);
+    if (!sp) return { ok: false, msg: k === 'bridge' ? 'Hier past geen brug (max. 5 vakjes, beide oevers vrij en binnen het gebied)' : 'Hier past geen tunnel (max. 7 vakjes, beide uiteinden vrij en binnen het gebied)' };
+    return { ok: true, a: sp.a, b: sp.b, span: sp.span };
+  }
+  if (k === 'rb') {
+    if (!G.road[t] || G.span[t]) return { ok: false, msg: 'Zet een rotonde op een weg' };
+    if (G.nodeK[t]) return { ok: false, msg: 'Hier staat al iets' };
+    return { ok: true };
+  }
+  if (k === 'light') {
+    if (!G.road[t]) return { ok: false, msg: 'Zet verkeerslichten op een kruispunt' };
+    if (G.nodeK[t]) return { ok: false, msg: 'Hier staat al iets' };
+    if (G.adj[t].length < 3) return { ok: false, msg: 'Verkeerslichten werken alleen op een kruispunt (3+ wegen)' };
+    return { ok: true };
+  }
+  if (k === 'hwy') {
+    if (!endpointOK(t)) return { ok: false, msg: 'Kies een vrij vakje of een weg als begin' };
+    if (t2 === undefined) return { ok: true };
+    if (t2 === t) return { ok: false };
+    if (!endpointOK(t2)) return { ok: false, msg: 'Het eindpunt moet een vrij vakje of een weg zijn' };
+    const d = Math.hypot(tX(t2) - tX(t), tY(t2) - tY(t));
+    if (d < 3) return { ok: false, msg: 'Een snelweg is minimaal 3 vakjes lang' };
+    if (d > 15) return { ok: false, msg: 'Een snelweg is maximaal 15 vakjes lang' };
+    if (G.edges.has(ek(t, t2))) return { ok: false, msg: 'Die verbinding bestaat al' };
+    return { ok: true, a: t, b: t2, span: [] };
+  }
+  return { ok: false };
+}
+function place(k, t, t2) {
+  const c = placeCheck(k, t, t2);
+  if (!c.ok || (k === 'hwy' && t2 === undefined)) return c;
+  beginAct('place');
+  if (k === 'rb') nodeSet(t, K_RB);
+  else if (k === 'light') nodeSet(t, K_LIGHT);
+  else {
+    const kind = k === 'bridge' ? E_BRIDGE : k === 'tunnel' ? E_TUNNEL : E_HWY;
+    const sid = G.nextSid++;
+    for (const e of [c.a, c.b]) if (!G.road[e]) { tileOn(e); ownerSet(e, sid); }
+    specialOn({ sid, kind, a: c.a, b: c.b, span: c.span });
+    edgeOn(c.a, c.b, kind, sid);
+  }
+  invAdd(k, -1); commitAct(); emit('place', { k });
+  return c;
+}
+
+/* ---------- gebouwen ---------- */
+function freeTile(x, y) {
+  if (!inB(x, y)) return false; const t = idx(x, y);
+  return G.ter[t] === GRASS && !G.occ[t] && !G.road[t] && !G.span[t] && !G.doorMap.has(t);
+}
+function nearDest(x, y) {
+  for (let yy = y - 1; yy <= y + 1; yy++) for (let xx = x - 1; xx <= x + 1; xx++) {
+    if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const b = G.occ[idx(xx, yy)];
+    if (b && G.B[b].kind === 'd') return true;
+  }
+  return false;
+}
+function makeCar(h) {
+  const c = { id: G.nextCar++, h: h.id, col: h.color, st: 'home', path: null, pe: null, seg: 0, s: 0, v: 0, nv: 0, lim: 0, goal: 0, dest: 0, carry: false,
+    lock: -1, lockFrom: -1, lockTo: -1, ring: null, ghost: 0, ghostTot: 0, stuck: 0, wait: 0, waitFor: null, denyBy: null, isStop: false, atStop: false, atRed: false,
+    x: cX(h.t), y: cY(h.t), a: 0, lvl: 0, px: 0, py: 0, pa: 0, bx: 0, by: 0, ba: 0, blendT: 0, li: 0, parkT: 0, fadeT: 0, cool: 0, at: -1, noRoute: 0, ov: 0, walk: 0, rawGap: 0, tun: 0 };
+  G.cars.push(c); h.cars.push(c); return c;
+}
+function addHouse(x, y, dx, dy, color, ncars, born) {
+  const id = G.B.length, t = idx(x, y);
+  const h = { id, kind: 'h', x, y, t, dx, dy, door: idx(x + dx, y + dy), color, born: born === undefined ? G.time : born, cars: [] };
+  G.B.push(h); G.houses.push(h); G.occ[t] = id; doorAdd(h.door, id);
+  if (G.road[h.door]) mkEdge(t, h.door, E_LINK, 0);
+  for (let i = 0; i < ncars; i++) makeCar(h);
+  return h;
+}
+function spawnHouse(color, near) {
+  const r = G.rng, b = G.bounds;
+  for (let k = 0; k < 90; k++) {
+    let x, y;
+    if (near && k < 70) {
+      const ang = r.range(0, TAU), dist = r.range(2.0, 3.6 + Math.min(5, G.week * 0.5));
+      x = Math.floor(near.cx + Math.cos(ang) * dist); y = Math.floor(near.cy + Math.sin(ang) * dist);
+    } else { x = b.x0 + r.int(b.x1 - b.x0); y = b.y0 + r.int(b.y1 - b.y0); }
+    if (!freeTile(x, y) || nearDest(x, y)) continue;
+    if (near && k < 70 && near.ents && G.comp[idx(x, y)] !== G.comp[near.ents[0].door]) continue;
+    const dirs = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+    const tx = near ? near.cx : W / 2, ty = near ? near.cy : H / 2;
+    dirs.sort((p, q) => ((q[0] * (tx - x) + q[1] * (ty - y)) - (p[0] * (tx - x) + p[1] * (ty - y))) + (r.next() - 0.5) * 3);
+    for (const [dx, dy] of dirs) {
+      const ex = x + dx, ey = y + dy; if (!inB(ex, ey)) continue; const et = idx(ex, ey);
+      if (G.ter[et] !== GRASS || G.occ[et] || G.span[et]) continue;
+      const n = r.next() < 0.3 + Math.min(0.3, G.week * 0.03) ? 2 : 1;
+      const h = addHouse(x, y, dx, dy, color, n);
+      emit('spawnH', { x: x + 0.5, y: y + 0.5, col: color });
+      return h;
+    }
+  }
+  return null;
+}
+function addDest(x, y, w, h, color, large, ents, born) {
+  const id = G.B.length;
+  const d = { id, kind: 'd', x, y, w, h, cx: x + w / 2, cy: y + h / 2, color, large: !!large, ents, pins: 0, claimed: 0, timer: 0, acc: -0.8,
+    cap: w * h, slotBorn: [], born: born === undefined ? G.time : born, distV: -1, dist: null };
+  d.acc = 0.25;
+  G.B.push(d); G.dests.push(d);
+  for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) G.occ[idx(xx, yy)] = id;
+  for (const en of ents) { doorAdd(en.door, id); if (G.road[en.door]) mkEdge(en.inner, en.door, E_LINK, 0); }
+  return d;
+}
+function spawnDest(color, large, near) {
+  const r = G.rng, b = G.bounds;
+  for (let k = 0; k < 400; k++) {
+    let w, h; if (large) { w = 3; h = 3; } else if (r.next() < 0.5) { w = 2; h = 3; } else { w = 3; h = 2; }
+    const x = b.x0 + 1 + r.int(Math.max(1, b.x1 - b.x0 - w - 1)), y = b.y0 + 1 + r.int(Math.max(1, b.y1 - b.y0 - h - 1));
+    const ccx = x + w / 2, ccy = y + h / 2;
+    if (G.dests.length === 0 && Math.hypot(ccx - W / 2, ccy - H / 2) > 3.5 + k * 0.02) continue;
+    if (near && k < 260) { const dd = Math.hypot(ccx - near.cx, ccy - near.cy); if (dd < 3 || dd > 7 + k * 0.01) continue; }
+    let ok = true;
+    for (let yy = y - 1; yy <= y + h && ok; yy++) for (let xx = x - 1; xx <= x + w && ok; xx++) {
+      const inside = xx >= x && xx < x + w && yy >= y && yy < y + h;
+      if (inside) { if (!freeTile(xx, yy)) ok = false; }
+      else if (xx >= 0 && yy >= 0 && xx < W && yy < H && G.occ[idx(xx, yy)]) ok = false;
+    }
+    if (!ok) continue;
+    if (G.dests.some(o => Math.hypot(o.cx - ccx, o.cy - ccy) < 5.5)) continue;
+    const sides = [];   // [binnen-x, binnen-y, dx, dy]
+    const mid = (n, s) => s + (n === 3 ? 1 : r.int(2));
+    const L = [mid(h, y), 'L'], R = [mid(h, y), 'R'], T = [mid(w, x), 'T'], B = [mid(w, x), 'B'];
+    const mk = s => s[1] === 'L' ? [x, s[0], -1, 0] : s[1] === 'R' ? [x + w - 1, s[0], 1, 0] : s[1] === 'T' ? [s[0], y, 0, -1] : [s[0], y + h - 1, 0, 1];
+    if (large) { if (r.next() < 0.5) sides.push(mk(L), mk(R)); else sides.push(mk(T), mk(B)); }
+    else { const opts = [L, R, T, B]; sides.push(mk(opts[r.int(4)])); }
+    const ents = [];
+    for (const [ix, iy, dx, dy] of sides) {
+      const ex = ix + dx, ey = iy + dy; if (!inB(ex, ey)) { ok = false; break; }
+      const et = idx(ex, ey); if (G.ter[et] !== GRASS || G.occ[et] || G.span[et]) { ok = false; break; }
+      ents.push({ inner: idx(ix, iy), door: et, dx, dy });
+    }
+    if (!ok) continue;
+    if (near && k < 260 && near.comp >= 0 && G.comp[ents[0].door] !== near.comp) continue;
+    const d = addDest(x, y, w, h, color, large, ents);
+    emit('spawnD', { x: ccx, y: ccy, col: color });
+    const home = G.dests[0];
+    if (home !== d && G.comp[ents[0].door] !== G.comp[home.ents[0].door]) {
+      const k = G.compW[ents[0].door] === G.compW[home.ents[0].door] ? 'tunnel' : 'bridge';
+      if (!(G.inv[k] > 0)) { G.inv[k] += 1; emit('gift', { k }); }
+    }
+    return d;
+  }
+  return null;
+}
+
+/* ---------- spawnschema, vraag, weken ---------- */
+function houseCounts() {
+  const hc = new Array(COLORS).fill(0), dc = new Array(COLORS).fill(0), pc = new Array(COLORS).fill(0);
+  for (const h of G.houses) hc[h.color]++;
+  for (const d of G.dests) { dc[d.color]++; pc[d.color] += d.pins; }
+  return { hc, dc, pc };
+}
+function spawnUpdate(dt) {
+  const r = G.rng;
+  while (G.colorIdx < COLORS && G.time >= COLOR_T[G.colorIdx] && G.time >= G.colorRetry) {
+    const d = spawnDest(G.colorIdx, false);
+    if (!d) { G.colorRetry = G.time + 4; break; }
+    spawnHouse(G.colorIdx, d); spawnHouse(G.colorIdx, d);
+    G.colorIdx++;
+  }
+  if (G.time >= G.nextDestT && G.colorIdx > 0) {
+    const { dc, pc } = houseCounts(); let bestC = 0, bv = -1;
+    for (let c = 0; c < G.colorIdx; c++) { const v = (pc[c] + 1) / (dc[c] + 0.5) + r.next(); if (v > bv) { bv = v; bestC = c; } }
+    const hs = G.houses.filter(h => h.color === bestC);
+    let near = null;
+    if (hs.length) {
+      const cx = hs.reduce((a, h) => a + h.x + 0.5, 0) / hs.length, cy = hs.reduce((a, h) => a + h.y + 0.5, 0) / hs.length;
+      const cc = new Map(); for (const h of hs) cc.set(G.comp[h.door], (cc.get(G.comp[h.door]) || 0) + 1);
+      let comp = -1, bc = 0; for (const [k, v] of cc) if (v > bc) { bc = v; comp = k; }
+      near = { cx, cy, comp };
+    }
+    const d = spawnDest(bestC, G.time > 360 && r.next() < 0.45, near);
+    if (d) spawnHouse(bestC, d);
+    G.nextDestT = G.time + (d ? r.range(85, 125) : 6);
+  }
+  G.houseT -= dt;
+  if (G.houseT <= 0 && G.colorIdx > 0) {
+    G.houseT = Math.max(3.4, 8.6 - 0.55 * G.time / WEEK) * r.range(0.8, 1.2);
+    if (G.cars.length < MAX_CARS - 1) {
+      const { hc, dc, pc } = houseCounts(); let tot = 0; const w = [];
+      for (let c = 0; c < G.colorIdx; c++) { const v = dc[c] ? dc[c] * (1 + pc[c] * 0.6) / (1 + hc[c] / (dc[c] * 3)) : 0; w.push(v); tot += v; }
+      if (tot > 0) {
+        let pick = r.next() * tot, color = 0; for (let c = 0; c < w.length; c++) { pick -= w[c]; if (pick <= 0) { color = c; break; } }
+        const ds = G.dests.filter(d => d.color === color);
+        let near = null;
+        if (ds.length && r.next() < 0.85) { let best = -1; for (const d of ds) { const v = d.pins + r.next() * 2; if (v > best) { best = v; near = d; } } }
+        spawnHouse(color, near);
+      }
+    }
+  }
+}
+function pinsUpdate(dt) {
+  const interval = Math.max(2.5, 6.6 - 0.42 * G.time / WEEK);
+  let warn = false;
+  for (const d of G.dests) {
+    const ramp = d.born < 1 ? 1 : Math.min(1, 0.45 + (G.time - d.born) / 150);
+    d.acc += dt * ramp / (d.large ? interval / 1.6 : interval);
+    if (d.acc >= 1) { d.acc -= 1; if (d.pins < d.cap + 4) { d.slotBorn[d.pins] = G.time; d.pins++; } }
+    if (d.pins > d.cap) {
+      if (d.timer === 0) emit('warn', { x: d.cx, y: d.cy });
+      d.timer += dt; warn = true;
+      if (d.timer >= OVER_T) { G.over = true; G.overDest = d.id; emit('over', { x: d.cx, y: d.cy }); return; }
+    } else d.timer = Math.max(0, d.timer - dt * 0.5);
+  }
+  G.warn = warn;
+}
+const ITEM_NAME = { bridge: 'Brug', tunnel: 'Tunnel', rb: 'Rotonde', light: 'Verkeerslichten', hwy: 'Snelweg', road: 'Wegtegels' };
+function pickUpgrades() {
+  const r = G.rng;
+  const pool = [
+    { k: 'bridge', n: 1, w: terrainNear(WATER, 4) ? 2.2 : 0.4 },
+    { k: 'tunnel', n: 1, w: terrainNear(MOUNT, 4) ? 2.0 : 0.3 },
+    { k: 'rb', n: 1, w: 1.6 },
+    { k: 'light', n: 2, w: 1.2 },
+    { k: 'hwy', n: 1, w: G.week >= 2 ? 1.3 : 0 }
+  ];
+  const out = [];
+  for (let i = 0; i < 2; i++) {
+    const avail = pool.filter(p => p.w > 0 && !out.some(o => o.k === p.k));
+    let tot = avail.reduce((s, p) => s + p.w, 0), pick = r.next() * tot;
+    for (const p of avail) { pick -= p.w; if (pick <= 0) { out.push({ k: p.k, n: p.n }); break; } }
+    if (out.length === i) out.push({ k: avail[avail.length - 1].k, n: avail[avail.length - 1].n });
+  }
+  return out;
+}
+function weekEvent() {
+  G.week++; G.nextWeekT += WEEK;
+  growBounds();
+  const roads = 16 + Math.min(12, G.week);
+  G.inv.road += roads;
+  G.pend = { roads, week: G.week + 1, choices: pickUpgrades() };
+  emit('week', G.pend);
+}
+function chooseUpgrade(i) {
+  if (!G || !G.pend) return;
+  const c = G.pend.choices[i] || G.pend.choices[0];
+  G.inv[c.k] += c.n; G.pend = null; emit('chosen', { k: c.k });
+}
+
+/* ---------- routes: A* (met drukte) en Dijkstra (dispatch) ---------- */
+const AS = { g: new Float64Array(N), par: new Int32Array(N), st: new Uint32Array(N), cl: new Uint32Array(N), stamp: 0, heap: new Heap() };
+function edgeCost(e, u, v) {
+  let c = e.len / edgeV(e);
+  const n = RT.cong.get(dk(u, v)); if (n) c += n * 0.28;
+  const k = G.nodeK[v];
+  if (k === K_LIGHT) c += 0.3; else if (k === K_RB) c += 0.12; else if (G.adj[v].length >= 3) c += 0.22;
+  return c;
+}
+function astar(start, goals) {
+  const S = AS; S.stamp++; const st = S.stamp, hp = S.heap; hp.clear();
+  const hfun = v => { let m = Infinity; for (const g of goals) { const d = Math.hypot(cX(v) - cX(g), cY(v) - cY(g)); if (d < m) m = d; } return m / V_HWY; };
+  S.g[start] = 0; S.st[start] = st; S.par[start] = -1; hp.push(hfun(start), start);
+  let found = -1, iter = 0;
+  while (hp.size) {
+    const u = hp.pop();
+    if (S.cl[u] === st) continue; S.cl[u] = st;
+    if (goals.indexOf(u) >= 0) { found = u; break; }
+    if (u !== start && G.occ[u]) continue;            // nooit door gebouwen rijden
+    const gu = S.g[u];
+    for (const e of G.adj[u]) {
+      const v = other(e, u); if (S.cl[v] === st) continue;
+      const ng = gu + edgeCost(e, u, v);
+      if (S.st[v] !== st || ng < S.g[v]) { S.st[v] = st; S.g[v] = ng; S.par[v] = u; hp.push(ng + hfun(v), v); }
+    }
+    if (++iter > 30000) break;
+  }
+  if (found < 0) return null;
+  const path = []; for (let v = found; v !== -1; v = S.par[v]) path.push(v);
+  path.reverse(); return path.length >= 2 ? path : null;
+}
+function findPath(start, goals) {
+  const key = start + '>' + goals.join(',');
+  if (RT.pathCache.has(key)) return RT.pathCache.get(key);
+  const p = astar(start, goals); RT.pathCache.set(key, p); return p;
+}
+function destDist(d) {
+  if (d.distV === G.graphVer && d.dist) return d.dist;
+  const dist = d.dist || new Float64Array(N); dist.fill(Infinity);
+  const hp = new Heap();
+  for (const en of d.ents) { dist[en.inner] = 0; hp.push(0, en.inner); }
+  while (hp.size) {
+    const k = hp.topKey(), u = hp.pop(); if (k > dist[u]) continue;
+    if (G.occ[u] && G.occ[u] !== d.id) continue;
+    for (const e of G.adj[u]) { const v = other(e, u), nd = k + e.len / edgeV(e); if (nd < dist[v]) { dist[v] = nd; hp.push(nd, v); } }
+  }
+  d.dist = dist; d.distV = G.graphVer; return dist;
+}
+function edgesOf(path) {
+  const pe = new Array(path.length - 1);
+  for (let i = 0; i < path.length - 1; i++) { const e = G.edges.get(ek(path[i], path[i + 1])); if (!e) return null; pe[i] = e; }
+  return pe;
+}
+function goalsOf(c) { return c.goal === 1 && G.B[c.dest] ? G.B[c.dest].ents.map(e => e.inner) : [G.B[c.h].t]; }
+function setPath(c, p) { c.path = p; c.pe = edgesOf(p); c.seg = 0; c.s = 0; }
+
+/* ---------- verkeer: hulpfuncties ---------- */
+function laneArr(k) { let a = RT.lanes.get(k); if (!a) { a = []; RT.lanes.set(k, a); } return a; }
+function buildLanes() {
+  for (const k of RT.laneKeys) { const a = RT.lanes.get(k); if (a) a.length = 0; }
+  RT.laneKeys.length = 0;
+  for (const c of G.cars) {
+    if (c.st !== 'drive' || c.ring) continue;
+    const k = dk(c.path[c.seg], c.path[c.seg + 1]); const a = laneArr(k);
+    if (a.length === 0) RT.laneKeys.push(k); a.push(c);
+  }
+  for (const k of RT.laneKeys) { const a = RT.lanes.get(k); if (a.length > 1) a.sort((p, q) => q.s - p.s); for (let i = 0; i < a.length; i++) a[i].li = i; }
+}
+function lastCar(k) { const a = RT.lanes.get(k); if (!a) return null; for (let i = a.length - 1; i >= 0; i--) if (a[i].ghost <= 0) return a[i]; return null; }
+function exitRoom(k, s0) { if (RT.entered.has(k)) return false; const lc = lastCar(k); return !lc || lc.s - s0 >= CAR_LEN + GAP + 0.02; }
+function relPoint(node, nxt) {
+  if (!hasNear(node, nxt)) return SD0;
+  const e = G.edges.get(ek(node, nxt)); if (!e) return SD0;
+  let ahead = 0; const k = G.nodeK[nxt];
+  if (k === K_RB) ahead = rbStop(nxt, node, e.len); else if (k === K_LIGHT || G.adj[nxt].length >= 3) ahead = stopDist(nxt, node, e.len);
+  return Math.max(SD0, Math.min(0.82, e.len - ahead - 0.01));
+}
+function exitRoomLock(node, nxt) { const lc = lastCar(dk(node, nxt)); return !lc || lc.s >= relPoint(node, nxt) + CAR_LEN + GAP; }
+function buildGrid() {
+  RT.gridHead.fill(-1); const D = RT.driving; D.length = 0;
+  for (const c of G.cars) {
+    if (c.st !== 'drive' || D.length >= RT.gridNext.length) continue;
+    const i = D.length; D.push(c);
+    const cell = idx(clamp(Math.floor(c.x), 0, W - 1), clamp(Math.floor(c.y), 0, H - 1));
+    RT.gridNext[i] = RT.gridHead[cell]; RT.gridHead[cell] = i;
+  }
+}
+function dirOf(a, b) { const dx = cX(b) - cX(a), dy = cY(b) - cY(a), l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; }
+function groupOf(prv, node) { const [dx, dy] = dirOf(prv, node); return Math.abs(dx) >= Math.abs(dy) - 1e-6 ? 0 : 1; }
+function lightGroups(node) { let m = 0; for (const e of G.adj[node]) m |= 1 << groupOf(other(e, node), node); return m; }
+// verkeerslichten reageren op wachtende auto's (min. 2 s, max. 6 s groen)
+function lightState(node) {
+  let st = RT.lightSt.get(node);
+  if (!st) { st = { g: node % 2, ph: 'G', t: 0 }; RT.lightSt.set(node, st); }
+  return st;
+}
+function updateLights(dt) {
+  for (const [node, st] of RT.lightSt) {
+    if (G.nodeK[node] !== K_LIGHT) { RT.lightSt.delete(node); continue; }
+    st.t += dt;
+    if (st.ph === 'G') {
+      const dem = [0, 0]; const reqs = RT.reqs.get(node);
+      if (reqs) for (const r of reqs) if (r.c.lock < 0) dem[groupOf(r.prv, node)]++;
+      if (st.t >= 6 || (st.t >= 2 && dem[st.g] === 0 && dem[1 - st.g] > 0)) { st.ph = 'A'; st.t = 0; }
+    } else if (st.ph === 'A') { if (st.t >= 0.6) { st.ph = 'R'; st.t = 0; } }
+    else if (st.t >= 0.5) { st.g = 1 - st.g; st.ph = 'G'; st.t = 0; }
+  }
+}
+function lightPhase(node) { const st = lightState(node); return { g: st.ph === 'G' ? st.g : -1, amber: st.ph === 'A', ag: st.g }; }
+function lightGreen(node, prv) { const m = lightGroups(node); if (m !== 3) return true; return lightPhase(node).g === groupOf(prv, node); }
+function isLeft(p, n, q) {
+  const [ax, ay] = dirOf(p, n), [bx, by] = dirOf(n, q);
+  if (ax * bx + ay * by < -0.7) return true;
+  return ax * by - ay * bx < -0.3;
+}
+function hasNear(node, m) {
+  const [ux, uy] = dirOf(node, m);
+  for (const e of G.adj[node]) { const o = other(e, node); if (o === m) continue; const [wx, wy] = dirOf(node, o); if (ux * wx + uy * wy > 0.5) return true; }
+  return false;
+}
+const SD0 = JR + CAR_LEN / 2;
+function limitStop(sd, base, prv, L) { return (G.adj[prv].length >= 3 || G.nodeK[prv] === K_LIGHT) ? Math.max(base, Math.min(sd, L - SD0 - 0.02)) : sd; }
+function stopDist(node, prv, L) { return hasNear(node, prv) ? limitStop(0.66, SD0, prv, L) : SD0; }
+function rbStop(node, prv, L) { return hasNear(node, prv) ? limitStop(0.72, RSTOP, prv, L) : RSTOP; }
+function rbExitS(node, nxt) { return hasNear(node, nxt) ? 0.58 : REXIT; }
+function holderOf(node) { const hs = RT.locks.get(node); if (hs) for (const h of hs) return h; return null; }
+function releaseLock(c) {
+  if (c.lock < 0) return; const hs = RT.locks.get(c.lock); if (hs) hs.delete(c);
+  c.lock = -1; c.lockFrom = -1; c.lockTo = -1;
+}
+function grant(c, node, prv, nxt) {
+  let hs = RT.locks.get(node); if (!hs) { hs = new Set(); RT.locks.set(node, hs); }
+  hs.add(c); c.lock = node; c.lockFrom = prv; c.lockTo = nxt; c.denyBy = null; c.relS = relPoint(node, nxt);
+}
+function addReq(node, c, prv, nxt, dist) {
+  let a = RT.reqs.get(node); if (!a) { a = []; RT.reqs.set(node, a); }
+  if (a.length === 0) RT.reqKeys.push(node);
+  a.push({ c, prv, nxt, dist });
+}
+function rbAngIn(node, prv) { return Math.atan2(cY(prv) - cY(node), cX(prv) - cX(node)) - RALPHA; }
+function rbAllowed(node, prv) {
+  const arr = RT.rings.get(node); if (!arr || !arr.length) return true;
+  const th = rbAngIn(node, prv); let n = 0;
+  for (const r of arr) { if (r.ghost > 0) continue; n++; const up = mod(r.ring.th - th, TAU); if (up < 1.9 || up > TAU - 1.25) return false; }
+  return n < 4;
+}
+function rbBlocker(node) { const arr = RT.rings.get(node); return arr && arr.length ? arr[0] : null; }
+
+/* ---------- verkeer: arbitrage op kruispunten ---------- */
+function arbitrate() {
+  for (const node of RT.reqKeys) {
+    const reqs = RT.reqs.get(node); if (!reqs || !reqs.length) continue;
+    let hs = RT.locks.get(node);
+    if (hs) for (const h of hs) if (h.lock !== node || h.st !== 'drive') hs.delete(h);
+    const live = reqs.filter(r => r.c.st === 'drive' && !r.c.ring && r.c.lock < 0 && r.c.ghost <= 0 && r.c.path[r.c.seg + 1] === node);
+    if (!live.length) continue;
+    if (G.nodeK[node] === K_LIGHT) {
+      live.sort((p, q) => (q.c.wait - p.c.wait) || (p.dist - q.dist));
+      const mask = lightGroups(node), ph = lightPhase(node);
+      for (const r of live) {
+        if (mask === 3 && ph.g !== groupOf(r.prv, node)) { r.c.denyBy = null; continue; }
+        if (!exitRoomLock(node, r.nxt)) { r.c.denyBy = lastCar(dk(node, r.nxt)); continue; }
+        hs = RT.locks.get(node);
+        if (hs && hs.size >= 3) { r.c.denyBy = holderOf(node); if (r.c.wait > 4) break; continue; }
+        let ok = true;
+        if (hs) for (const h of hs) {
+          if (h.lockTo === r.nxt) { ok = false; break; }
+          if (h.lockFrom === r.prv) continue;
+          const [ax, ay] = dirOf(r.prv, node), [bx, by] = dirOf(h.lockFrom, node);
+          if (ax * bx + ay * by > -0.7 || isLeft(r.prv, node, r.nxt) || isLeft(h.lockFrom, node, h.lockTo)) { ok = false; break; }
+        }
+        if (ok) grant(r.c, node, r.prv, r.nxt); else { r.c.denyBy = holderOf(node); if (r.c.wait > 4) break; }
+      }
+      continue;
+    }
+    if (hs && hs.size) { const h = holderOf(node); for (const r of live) r.c.denyBy = h; continue; }
+    const cands = [];
+    for (const r of live) { if (exitRoomLock(node, r.nxt)) cands.push(r); else r.c.denyBy = lastCar(dk(node, r.nxt)); }
+    if (!cands.length) continue;
+    if (G.adj[node].length <= 2) {          // keren op een gewone weg: alleen als de andere rijbaan vrij is
+      for (let i = cands.length - 1; i >= 0; i--) {
+        const r = cands[i];
+        for (const e of G.adj[node]) {
+          const m = other(e, node); if (m === r.prv) continue;
+          const a = RT.lanes.get(dk(m, node)); if (!a || !a.length) continue;
+          const f = a[0]; if (f.ghost <= 0 && e.len - f.s < 1.0) { r.c.denyBy = f; cands.splice(i, 1); break; }
+        }
+      }
+      if (!cands.length) continue;
+    }
+    let pick = null;
+    for (const r of cands) if (r.c.wait > 3.5 && (!pick || r.c.wait > pick.c.wait)) pick = r;
+    if (!pick) {
+      const roadC = cands.filter(r => { const e = G.edges.get(ek(r.prv, node)); return e && e.kind !== E_LINK; });
+      const pool = roadC.length ? roadC : cands;
+      const fromRight = (r, o) => { const [ax, ay] = dirOf(r.prv, node), [bx, by] = dirOf(o.prv, node); return ax * by - ay * bx < -0.3; };
+      const elig = pool.filter(r => !pool.some(o => o !== r && o.prv !== r.prv && fromRight(r, o)));
+      const P = elig.length ? elig : pool;
+      for (const r of P) if (!pick || r.c.wait > pick.c.wait + 0.01 || (Math.abs(r.c.wait - pick.c.wait) <= 0.01 && r.dist < pick.dist)) pick = r;
+    }
+    grant(pick.c, node, pick.prv, pick.nxt);
+    for (const r of live) if (r !== pick) r.c.denyBy = pick.c;
+  }
+  for (const k of RT.reqKeys) { const a = RT.reqs.get(k); if (a) a.length = 0; }
+  RT.reqKeys.length = 0;
+}
+
+/* ---------- verkeer: botsingskegel via spatial grid ---------- */
+function cone(c) {
+  let best = Infinity, blk = null;
+  const p = c.path, s0 = c.seg, n0 = p[s0], n1 = p[s0 + 1], n2 = p[s0 + 2], n3 = p[s0 + 3];
+  const hx = Math.cos(c.a), hy = Math.sin(c.a);
+  const gx = Math.floor(c.x), gy = Math.floor(c.y);
+  for (let yy = gy - 1; yy <= gy + 1; yy++) {
+    if (yy < 0 || yy >= H) continue;
+    for (let xx = gx - 1; xx <= gx + 1; xx++) {
+      if (xx < 0 || xx >= W) continue;
+      for (let i = RT.gridHead[idx(xx, yy)]; i >= 0; i = RT.gridNext[i]) {
+        const o = RT.driving[i];
+        if (o === c || o.ghost > 0 || o.ring || o.st !== 'drive' || o.lvl !== c.lvl) continue;
+        const oa = o.path[o.seg], ob = o.path[o.seg + 1];
+        if ((oa === n1 && ob === n0) || (oa === n2 && ob === n1) || (oa === n3 && ob === n2)) continue;   // tegenligger op eigen rijbaan
+        const rx = o.x - c.x, ry = o.y - c.y;
+        const f = rx * hx + ry * hy; if (f <= 0.02 || f > 0.62) continue;
+        const l = -rx * hy + ry * hx; if (l > 0.19 || l < -0.19) continue;
+        if (o.atStop) continue;
+        const ox = Math.cos(o.a), oy = Math.sin(o.a);
+        const f2 = -(rx * ox + ry * oy), l2 = -(-rx * oy + ry * ox);
+        if (f2 > 0.02 && f2 < 0.62 && l2 < 0.19 && l2 > -0.19) {
+          const pri = (o.lock >= 0 ? 1 : 0) - (c.lock >= 0 ? 1 : 0);
+          if (pri < 0 || (pri === 0 && c.id < o.id)) continue;
+        }
+        const g = f - CAR_LEN - GAP * 0.5; if (g < best) { best = g; blk = o; }
+      }
+    }
+  }
+  return { gap: best, blk };
+}
+
+/* ---------- verkeer: beslissen (fase 1) en bewegen (fase 2) ---------- */
+function decide(c, dt) {
+  const p = c.path, a = p[c.seg], b = p[c.seg + 1], e = c.pe[c.seg], L = e.len;
+  let gap = Infinity, blk = null, stop = false, red = false;
+  if (c.ghost <= 0) {
+    const lane = RT.lanes.get(dk(a, b));
+    if (lane) for (let j = c.li - 1; j >= 0; j--) { const o = lane[j]; if (o === c || o.ghost > 0) continue; gap = o.s - c.s - CAR_LEN - GAP; blk = o; break; }
+    if (!blk) {
+      let dist = L - c.s, sg = c.seg;
+      const req = Math.max(0.95, JR + CAR_LEN / 2 + c.v * c.v / (2 * DEC) + 0.15);
+      for (let it = 0; it < 6 && dist < LOOK; it++) {
+        if (sg + 1 >= p.length - 1) break;
+        const node = p[sg + 1], prv = p[sg], nxt = p[sg + 2], kind = G.nodeK[node];
+        if (kind === K_RB) { if (!rbAllowed(node, prv)) { gap = dist - rbStop(node, prv, c.pe[sg].len); stop = true; blk = rbBlocker(node); } break; }
+        const need = kind === K_LIGHT || G.adj[node].length >= 3 || nxt === prv;
+        if (need) {
+          if (c.lock !== node) {
+            if (kind === K_LIGHT && !lightGreen(node, prv)) red = true;
+            const sd = stopDist(node, prv, c.pe[sg].len);
+            if (sg === c.seg && dist <= req + sd - JR - CAR_LEN / 2) addReq(node, c, prv, nxt, dist);
+            gap = dist - sd; stop = true; blk = holderOf(node) || c.denyBy; break;
+          }
+        } else {
+          const hs = RT.locks.get(node);
+          if (hs && hs.size) { let oth = null; for (const h of hs) if (h !== c) { oth = h; break; } if (oth) { gap = dist - stopDist(node, prv, c.pe[sg].len); stop = true; blk = oth; break; } }
+        }
+        const lc = lastCar(dk(node, nxt));
+        if (lc && lc !== c) { gap = dist + lc.s - CAR_LEN - GAP; blk = lc; break; }
+        const e2 = G.edges.get(ek(node, nxt)); if (!e2) break;
+        dist += e2.len; sg++;
+      }
+    }
+    const cn = cone(c);
+    if (cn.gap < gap) { gap = cn.gap; blk = cn.blk; stop = false; red = false; }
+  }
+  let vmax = edgeV(e);
+  const dist = L - c.s;
+  if (c.seg + 2 < p.length) {
+    const nxt = p[c.seg + 2];
+    if (G.nodeK[b] === K_RB) { if (dist < 1.2) vmax = Math.min(vmax, 0.9 + dist); }
+    else {
+      const [ax, ay] = dirOf(a, b), [bx, by] = dirOf(b, nxt); const dot = ax * bx + ay * by;
+      if (dot < 0.75 && dist < 1.1) vmax = Math.min(vmax, 1.0 + (dot + 1) * 0.35 + Math.max(0, dist - JR) * 1.4);
+    }
+  } else if (dist < 0.8) vmax = Math.min(vmax, 0.6 + dist);
+  const vA = gap === Infinity ? 99 : Math.sqrt(2 * DEC * Math.max(0, gap - 0.004));
+  const vt = Math.min(vmax, vA);
+  c.nv = c.v < vt ? Math.min(vt, c.v + ACC * dt) : Math.max(vt, c.v - DEC * 1.8 * dt);
+  c.lim = Math.max(0, gap); c.rawGap = gap; c.waitFor = blk; c.isStop = stop; c.atRed = red;
+}
+function apply(c, dt) {
+  let ds = c.nv * dt;
+  if (ds > c.lim) ds = c.lim;
+  c.v = Math.min(c.nv, ds / dt);
+  c.s += ds;
+  let e = c.pe[c.seg], L = e.len;
+  for (let guard = 0; guard < 8; guard++) {
+    if (c.seg === c.path.length - 2) { if (c.s >= L - 0.12) { arrive(c); return; } break; }
+    const b = c.path[c.seg + 1];
+    if (G.nodeK[b] === K_RB) {
+      const rs = rbStop(b, c.path[c.seg], L);
+      if (c.s >= L - rs) {
+        if (c.ghost > 0 || rbAllowed(b, c.path[c.seg])) { enterRing(c); return; }
+        c.s = L - rs; c.v = 0;
+      }
+      break;
+    }
+    if (c.s < L) break;
+    c.s -= L; c.seg++; e = c.pe[c.seg]; L = e.len;
+  }
+  if (c.lock >= 0) {
+    if (c.lock === c.path[c.seg]) { if (c.s >= (c.relS || SD0)) releaseLock(c); }
+    else if (c.lock !== c.path[c.seg + 1]) releaseLock(c);
+  }
+  if (c.v < 0.05) c.stuck += dt; else if (c.v > 0.25) c.stuck = 0;
+  c.atStop = c.isStop && c.v < 0.05;
+  if (c.atStop) c.wait += dt; else if (c.v > 0.25) c.wait = 0;
+  if (c.ghost <= 0 && c.rawGap < -0.1 && !c.isStop && c.waitFor) { c.ov += dt; if (c.ov > 1) makeGhost(c, 1.6); } else c.ov = 0;
+  poseCar(c);
+}
+function enterRing(c) {
+  const node = c.path[c.seg + 1], prv = c.path[c.seg], nxt = c.path[c.seg + 2];
+  releaseLock(c); startBlend(c);
+  c.seg++;
+  const thIn = rbAngIn(node, prv), thOut = Math.atan2(cY(nxt) - cY(node), cX(nxt) - cX(node)) + RALPHA;
+  let rem = mod(thIn - thOut, TAU); if (rem > TAU - 0.5) rem = 0.15;
+  c.ring = { node, th: thIn, rem, laps: 0 };
+  let arr = RT.rings.get(node); if (!arr) { arr = []; RT.rings.set(node, arr); } arr.push(c);
+  poseCar(c);
+}
+function removeFromRing(c) {
+  if (!c.ring) return; const arr = RT.rings.get(c.ring.node);
+  if (arr) { const i = arr.indexOf(c); if (i >= 0) arr.splice(i, 1); }
+  c.ring = null;
+}
+function ringStep(dt) {
+  for (const [node, arr] of RT.rings) {
+    if (!arr.length) continue;
+    const om = V_RING / RR * dt;
+    for (let i = 0; i < arr.length; i++) {
+      const c = arr[i], r = c.ring;
+      let mv = om;
+      if (c.ghost <= 0) {
+        let ahead = TAU;
+        for (const o of arr) { if (o === c || o.ghost > 0) continue; const d = mod(r.th - o.ring.th, TAU); if (d > 1e-4 && d < ahead) ahead = d; }
+        mv = Math.min(om, Math.max(0, ahead - RGAP));
+      }
+      r.th -= mv; r.rem -= mv; c.v = mv / dt * RR;
+      if (r.rem <= 0) {
+        const nxt = c.path[c.seg + 1], k = dk(node, nxt), s0 = rbExitS(node, nxt);
+        if (c.ghost > 0 || exitRoom(k, s0)) {
+          arr.splice(i, 1); i--;
+          startBlend(c); c.ring = null; c.s = s0; c.v = V_RING; RT.entered.add(k); poseCar(c);
+          continue;
+        }
+        r.rem += TAU; r.laps++; c.waitFor = lastCar(k);
+        if (r.laps >= 3 && c.ghost <= 0) makeGhost(c, 2);
+      }
+      if (mv < 1e-4) c.stuck += dt; else c.stuck = 0;
+      poseCar(c);
+    }
+  }
+}
+function startBlend(c) { c.bx = c.x; c.by = c.y; c.ba = c.a; c.blendT = BLEND; }
+function makeGhost(c, t) { releaseLock(c); c.ghost = t || 2.2; c.ghostTot = 0; c.stuck = 0; G.stats.ghost++; }
+
+/* ---------- pose (positie + richting) incl. vloeiende bochten ---------- */
+function bez(node, ix, iy, ox, oy, t, out) {
+  const nx = cX(node), ny = cY(node);
+  const p0x = nx - ix * JR - iy * LANE, p0y = ny - iy * JR + ix * LANE;
+  const p2x = nx + ox * JR - oy * LANE, p2y = ny + oy * JR + ox * LANE;
+  const dot = ix * ox + iy * oy;
+  let qx, qy;
+  if (dot > 0.995) { qx = (p0x + p2x) / 2; qy = (p0y + p2y) / 2; }
+  else if (dot < -0.95) { qx = nx + ix * 0.3; qy = ny + iy * 0.3; }
+  else {
+    const det = ix * oy - iy * ox, rx = p2x - p0x, ry = p2y - p0y;
+    let u = (rx * oy - ry * ox) / det; u = clamp(u, 0, 0.8);
+    qx = p0x + ix * u; qy = p0y + iy * u;
+  }
+  const m = 1 - t;
+  out.x = m * m * p0x + 2 * m * t * qx + t * t * p2x;
+  out.y = m * m * p0y + 2 * m * t * qy + t * t * p2y;
+  const tx = 2 * m * (qx - p0x) + 2 * t * (p2x - qx), ty = 2 * m * (qy - p0y) + 2 * t * (p2y - qy);
+  out.a = (tx * tx + ty * ty > 1e-9) ? Math.atan2(ty, tx) : Math.atan2(oy, ox);
+}
+const _o = { x: 0, y: 0, a: 0 };
+function poseCar(c) {
+  if (c.ring) {
+    const r = c.ring, nx = cX(r.node), ny = cY(r.node);
+    c.x = nx + RR * Math.cos(r.th); c.y = ny + RR * Math.sin(r.th); c.a = r.th - Math.PI / 2; c.tun = 0; c.lvl = 0; return;
+  }
+  const p = c.path, a = p[c.seg], b = p[c.seg + 1], e = c.pe[c.seg], L = e.len;
+  const ax = cX(a), ay = cY(a), dx = (cX(b) - ax) / L, dy = (cY(b) - ay) / L, s = c.s;
+  if (s > L - JR && c.seg + 2 < p.length && G.nodeK[b] !== K_RB) {
+    const [ox, oy] = dirOf(b, p[c.seg + 2]);
+    bez(b, dx, dy, ox, oy, (s - (L - JR)) / (2 * JR), _o); c.x = _o.x; c.y = _o.y; c.a = _o.a;
+  } else if (s < JR && c.seg > 0 && G.nodeK[a] !== K_RB && !G.occ[a]) {
+    const [ix, iy] = dirOf(p[c.seg - 1], a);
+    bez(a, ix, iy, dx, dy, 0.5 + s / (2 * JR), _o); c.x = _o.x; c.y = _o.y; c.a = _o.a;
+  } else {
+    c.x = ax + dx * s - dy * LANE; c.y = ay + dy * s + dx * LANE; c.a = Math.atan2(dy, dx);
+  }
+  if (e.kind === E_TUNNEL) { const inside = Math.min(s, L - s); c.tun = clamp((inside - 0.15) / 0.35, 0, 1); } else c.tun = 0;
+  c.lvl = e.kind === E_HWY ? (s > 0.32 && s < L - 0.32 ? 1 : 0) : (c.tun > 0.5 ? -1 : 0);
+}
+
+/* ---------- ritten ---------- */
+function unclaim(c) { if (c.goal === 1) { const d = G.B[c.dest]; if (d) d.claimed = Math.max(0, d.claimed - 1); c.goal = 2; } }
+function teleportHome(c) {
+  releaseLock(c); removeFromRing(c);
+  const h = G.B[c.h];
+  if (c.carry) { G.score++; G.stats.trips++; emit('home', { x: cX(h.t), y: cY(h.t), col: c.col }); }
+  c.st = 'home'; c.carry = false; c.goal = 0; c.cool = 0.8; c.ghost = 0; c.stuck = 0; c.noRoute = 0;
+}
+function fadeCar(c) { releaseLock(c); removeFromRing(c); if (!c.carry) unclaim(c); c.st = 'fade'; c.fadeT = 0.5; G.stats.fade++; }
+function arrive(c) {
+  releaseLock(c);
+  const node = c.path[c.path.length - 1];
+  if (c.goal === 1) {
+    const d = G.B[c.dest];
+    c.st = 'park'; c.parkT = 0.55; c.at = node; c.noRoute = 0;
+    if (d && d.pins > 0) {
+      d.pins--; d.claimed = Math.max(0, d.claimed - 1); c.carry = true;
+      const sx = d.x + (d.pins % d.w) + 0.5, sy = d.y + Math.floor(d.pins / d.w) + 0.5;
+      emit('pick', { x: sx, y: sy, col: d.color });
+    } else { if (d) d.claimed = Math.max(0, d.claimed - 1); c.carry = false; }
+    c.goal = 2;
+  } else {
+    const h = G.B[c.h]; c.st = 'home'; c.cool = 0.5; c.goal = 0;
+    if (c.carry) { G.score++; G.stats.trips++; c.carry = false; emit('home', { x: cX(h.t), y: cY(h.t), col: c.col }); }
+  }
+}
+function tryDepart(c) {
+  if (!c.pe) { abortDepart(c); return; }
+  const k = dk(c.path[0], c.path[1]); if (RT.entered.has(k)) return;
+  const lc = lastCar(k); if (lc && lc.s < 0.15 + CAR_LEN + GAP + 0.03) return;
+  c.st = 'drive'; c.seg = 0; c.s = 0.15; c.v = 0.4; c.lock = -1; c.ring = null; c.stuck = 0; c.wait = 0; c.ghost = 0; c.blendT = 0; c.ov = 0; c.denyBy = null;
+  RT.entered.add(k); poseCar(c); c.px = c.x; c.py = c.y; c.pa = c.a;
+}
+function abortDepart(c) {
+  if (c.goal === 1) { unclaim(c); c.st = 'home'; c.goal = 0; c.cool = 1; }
+  else { c.st = 'park'; c.parkT = 1; c.noRoute++; if (c.noRoute > 4) teleportHome(c); }
+}
+function dispatch() {
+  for (const d of G.dests) {
+    let avail = d.pins - d.claimed; if (avail <= 0) continue;
+    const dist = destDist(d);
+    const goals = d.ents.map(e => e.inner);
+    while (avail > 0) {
+      let best = null, bd = Infinity;
+      for (const h of G.houses) {
+        if (h.color !== d.color) continue; const dv = dist[h.t]; if (!(dv < bd)) continue;
+        for (const car of h.cars) if (car.st === 'home' && car.cool <= 0) { best = car; bd = dv; break; }
+      }
+      if (!best) break;
+      const path = findPath(G.B[best.h].t, goals);
+      if (!path) { best.cool = 1; break; }
+      best.goal = 1; best.dest = d.id; best.carry = false; setPath(best, path); best.st = 'wait';
+      d.claimed++; avail--;
+    }
+  }
+}
+function pathOK(c, from) {
+  const p = c.path; if (!p || !c.pe) return false;
+  for (let i = Math.max(0, from); i < p.length - 1; i++) if (G.edges.get(ek(p[i], p[i + 1])) !== c.pe[i]) return false;
+  return true;
+}
+function reroute(c, improve) {
+  G.stats.reroute++;
+  if (c.st === 'wait') {
+    let p = findPath(c.path[0], goalsOf(c));
+    if (p) setPath(c, p); else if (!improve) abortDepart(c);
+    return;
+  }
+  if (c.st !== 'drive') return;
+  if (c.ring) {
+    const node = c.ring.node;
+    if (G.nodeK[node] !== K_RB || !G.road[node]) { fadeCar(c); return; }
+    let p = findPath(node, goalsOf(c));
+    if (!p && !improve && c.goal === 1 && !c.carry) { unclaim(c); p = findPath(node, goalsOf(c)); }
+    if (!p) { if (!improve) fadeCar(c); return; }
+    const pe = edgesOf(p); if (!pe) { if (!improve) fadeCar(c); return; }
+    c.path = p; c.pe = pe; c.seg = 0;
+    const thOut = Math.atan2(cY(p[1]) - cY(node), cX(p[1]) - cX(node)) + RALPHA;
+    let rem = mod(c.ring.th - thOut, TAU); if (rem > TAU - 0.5) rem = 0.15; c.ring.rem = rem;
+    return;
+  }
+  const s = c.seg, from = c.path[s + 1];
+  if (s + 1 === c.path.length - 1) return;
+  let p = findPath(from, goalsOf(c));
+  if (!p && !improve && c.goal === 1 && !c.carry) { unclaim(c); p = findPath(from, goalsOf(c)); }
+  if (!p) { if (!improve) fadeCar(c); return; }
+  const prevOK = s > 0 && G.edges.get(ek(c.path[s - 1], c.path[s]));
+  const head = prevOK ? [c.path[s - 1], c.path[s]] : [c.path[s]];
+  const np = head.concat(p), pe = edgesOf(np);
+  if (!pe) { if (!improve) fadeCar(c); return; }
+  c.path = np; c.pe = pe; c.seg = head.length - 1;
+  if (c.lock === from) { c.lockTo = np[c.seg + 2]; c.relS = relPoint(from, c.lockTo); }
+}
+function onGraphChange() {
+  RT.pathCache.clear(); RT.rq.length = 0;
+  for (const c of G.cars) {
+    if (c.st === 'drive') {
+      if (c.ring) { if (G.nodeK[c.ring.node] !== K_RB || !G.road[c.ring.node] || !pathOK(c, c.seg)) reroute(c, false); else RT.rq.push(c); continue; }
+      const e = G.edges.get(ek(c.path[c.seg], c.path[c.seg + 1]));
+      if (e !== c.pe[c.seg]) { fadeCar(c); continue; }
+      if (!pathOK(c, c.seg + 1)) reroute(c, false); else RT.rq.push(c);
+    } else if (c.st === 'wait') { if (!pathOK(c, 0)) reroute(c, false); }
+  }
+}
+function deadlocks() {
+  for (const c of G.cars) {
+    if (c.st !== 'drive' || c.ghost > 0) continue;
+    if (c.stuck > 12) {
+      let x = c, k = 0, moving = false;
+      while (x && k++ < 40) {
+        if (x !== c && (x.stuck < 1 || x.ring)) { moving = true; break; }
+        if (x.atRed) { moving = true; break; }
+        x = x.waitFor; if (x && (x.st !== 'drive' || x.ghost > 0)) { moving = true; break; }
+      }
+      if (!moving || c.stuck > 45) { makeGhost(c, 2.5); continue; }
+    }
+    if (c.stuck < 2.5) continue;
+    const wid = ++RT.walk; let cur = c, steps = 0;
+    while (cur && steps < 80) {
+      if (cur.walk === wid) {
+        let best = cur, x = cur.waitFor, g = 0;
+        while (x && x !== cur && g++ < 80) { if (!x.ring && x.stuck > best.stuck) best = x; x = x.waitFor; }
+        if (best.ring) best = c;
+        makeGhost(best, 2.2); break;
+      }
+      cur.walk = wid;
+      const nx = cur.waitFor;
+      if (!nx || nx.st !== 'drive' || nx.ghost > 0) break;
+      if (nx.v > 0.3 && !nx.ring) break;
+      cur = nx; steps++;
+    }
+  }
+}
+function ghostUpdate(c, dt) {
+  if (c.ghost <= 0) return;
+  c.ghost -= dt; c.ghostTot += dt;
+  if (c.ghost > 0) return;
+  if (c.ghostTot > 6) { c.ghost = 0; return; }
+  const gx = Math.floor(c.x), gy = Math.floor(c.y);
+  for (let yy = gy - 1; yy <= gy + 1; yy++) for (let xx = gx - 1; xx <= gx + 1; xx++) {
+    if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+    for (let i = RT.gridHead[idx(xx, yy)]; i >= 0; i = RT.gridNext[i]) {
+      const o = RT.driving[i]; if (o === c || o.ghost > 0 || o.st !== 'drive' || o.lvl !== c.lvl) continue;
+      if (Math.hypot(o.x - c.x, o.y - c.y) < 0.34) { c.ghost = 0.25; return; }
+    }
+  }
+}
+
+/* ---------- simulatiestap ---------- */
+function step(dt) {
+  if (!G || G.over || G.pend) return;
+  G.time += dt;
+  RT.entered.clear();
+  if (G.seenVer !== G.graphVer) { G.seenVer = G.graphVer; onGraphChange(); }
+  for (let n = 0; n < 24 && RT.rq.length; n++) { const c = RT.rq.pop(); if (c.st === 'drive') reroute(c, true); }
+  RT.congT -= dt;
+  if (RT.congT <= 0) {
+    RT.congT = 2; RT.cong.clear(); RT.pathCache.clear();
+    for (const k of RT.laneKeys) { const a = RT.lanes.get(k); if (a && a.length) RT.cong.set(k, a.length); }
+  }
+  if (G.time >= G.nextWeekT) { weekEvent(); return; }
+  spawnUpdate(dt);
+  pinsUpdate(dt);
+  if (G.over) return;
+  RT.dispT -= dt; if (RT.dispT <= 0) { RT.dispT = 0.2; dispatch(); }
+  buildLanes();
+  updateLights(dt);
+  arbitrate();
+  buildGrid();
+  for (const c of G.cars) { if (c.st === 'drive' || c.st === 'fade') { c.px = c.x; c.py = c.y; c.pa = c.a; } }
+  const D = RT.driving;
+  for (const c of D) if (!c.ring) decide(c, dt);
+  for (const c of D) if (c.st === 'drive' && !c.ring) apply(c, dt);
+  ringStep(dt);
+  for (const c of G.cars) {
+    if (c.blendT > 0) c.blendT = Math.max(0, c.blendT - dt);
+    switch (c.st) {
+      case 'drive': ghostUpdate(c, dt); break;
+      case 'wait': tryDepart(c); break;
+      case 'park':
+        c.parkT -= dt;
+        if (c.parkT <= 0) {
+          const p = findPath(c.at, [G.B[c.h].t]);
+          if (p) { c.goal = 2; setPath(c, p); c.st = 'wait'; c.noRoute = 0; tryDepart(c); }
+          else { c.noRoute++; c.parkT = 1; if (c.noRoute > 4) teleportHome(c); }
+        }
+        break;
+      case 'fade': c.fadeT -= dt; if (c.fadeT <= 0) teleportHome(c); break;
+      case 'home': if (c.cool > 0) c.cool -= dt; break;
+    }
+  }
+  RT.dlT -= dt; if (RT.dlT <= 0) { RT.dlT = 0.5; deadlocks(); }
+}
+
+/* ---------- opslaan / laden ---------- */
+function serialize() {
+  if (!G) return null;
+  const roads = []; for (let t = 0; t < N; t++) if (G.road[t] && !G.owner[t]) roads.push(t);
+  const edges = []; for (const e of G.edges.values()) if (e.kind === E_ROAD) edges.push(e.a, e.b);
+  const specials = []; for (const sp of G.specials.values()) specials.push([sp.sid, sp.kind, sp.a, sp.b, G.owner[sp.a] === sp.sid ? 1 : 0, G.owner[sp.b] === sp.sid ? 1 : 0, sp.span]);
+  const nodes = []; for (let t = 0; t < N; t++) if (G.nodeK[t]) nodes.push(t, G.nodeK[t]);
+  let carrying = 0; for (const c of G.cars) if (c.carry) carrying++;
+  const bl = [];
+  for (let i = 1; i < G.B.length; i++) {
+    const b = G.B[i];
+    if (b.kind === 'h') bl.push(['h', b.id, b.x, b.y, b.dx, b.dy, b.color, b.cars.length]);
+    else bl.push(['d', b.id, b.x, b.y, b.w, b.h, b.color, b.large ? 1 : 0, b.ents.map(e => [e.inner, e.door, e.dx, e.dy]), b.pins, +b.timer.toFixed(2), +b.acc.toFixed(3)]);
+  }
+  return { v: 1, seed: G.seed, daily: G.daily, aspect: G.aspect, time: +G.time.toFixed(3), score: G.score + carrying, week: G.week, nextWeekT: G.nextWeekT,
+    pend: G.pend, bounds: G.bounds, inv: G.inv, rng: G.rng.s.slice(), colorIdx: G.colorIdx, colorRetry: G.colorRetry, nextDestT: G.nextDestT,
+    houseT: G.houseT, nextSid: G.nextSid, bl, roads, edges, specials, nodes, stats: G.stats };
+}
+function load(o) {
+  if (!o || o.v !== 1 || typeof o.seed !== 'string') return false;
+  try {
+    G = baseState(o.seed, o.daily, o.aspect); resetRT();
+    Object.assign(G, { time: o.time, score: o.score, week: o.week, nextWeekT: o.nextWeekT, pend: o.pend || null, colorIdx: o.colorIdx,
+      colorRetry: o.colorRetry || 0, nextDestT: o.nextDestT, houseT: o.houseT, nextSid: o.nextSid || 1 });
+    G.bounds = Object.assign({}, o.bounds); G.inv = Object.assign(G.inv, o.inv); G.rng = new RNG(null, o.rng);
+    if (o.stats) Object.assign(G.stats, o.stats);
+    const maxId = o.bl.reduce((m, b) => Math.max(m, b[1]), 0);
+    G.B = new Array(maxId + 1).fill(null);
+    const born = G.time - 10;
+    for (const b of o.bl) {
+      if (b[0] === 'h') {
+        const [, id, x, y, dx, dy, color, nc] = b; const t = idx(x, y);
+        const h = { id, kind: 'h', x, y, t, dx, dy, door: idx(x + dx, y + dy), color, born, cars: [] };
+        G.B[id] = h; G.houses.push(h); G.occ[t] = id; doorAdd(h.door, id); for (let i = 0; i < nc; i++) makeCar(h);
+      } else {
+        const [, id, x, y, w, hh, color, large, ents, pins, timer, acc] = b;
+        const d = { id, kind: 'd', x, y, w, h: hh, cx: x + w / 2, cy: y + hh / 2, color, large: !!large, ents: ents.map(e => ({ inner: e[0], door: e[1], dx: e[2], dy: e[3] })),
+          pins, claimed: 0, timer, acc, cap: w * hh, slotBorn: new Array(pins).fill(born), born, distV: -1, dist: null };
+        G.B[id] = d; G.dests.push(d);
+        for (let yy = y; yy < y + hh; yy++) for (let xx = x; xx < x + w; xx++) G.occ[idx(xx, yy)] = id;
+        for (const en of d.ents) doorAdd(en.door, id);
+      }
+    }
+    for (let i = 1; i < G.B.length; i++) if (!G.B[i]) G.B[i] = { id: i, kind: 'x', cars: [], ents: [] };
+    for (const t of o.roads) G.road[t] = 1;
+    for (const s of o.specials) { const [sid, , a, b, oa, ob] = s; if (oa) { G.road[a] = 1; G.owner[a] = sid; } if (ob) { G.road[b] = 1; G.owner[b] = sid; } }
+    for (let i = 0; i < o.edges.length; i += 2) mkEdge(o.edges[i], o.edges[i + 1], E_ROAD, 0);
+    for (const s of o.specials) { const [sid, kind, a, b, , , span] = s; const sp = { sid, kind, a, b, span: span || [] }; G.specials.set(sid, sp); for (const t of sp.span) G.span[t] = sid; mkEdge(a, b, kind, sid); }
+    for (let i = 0; i < o.nodes.length; i += 2) G.nodeK[o.nodes[i]] = o.nodes[i + 1];
+    for (const t of G.doorMap.keys()) if (G.road[t]) doorLink(t, true);
+    G.graphVer++;
+    return true;
+  } catch (err) { G = null; return false; }
+}
+
+const Core = {
+  W, H, N, WEEK, OVER_T, CAR_LEN, CAR_W, LANE, JR, RR, E_ROAD, E_LINK, E_BRIDGE, E_TUNNEL, E_HWY, K_RB, K_LIGHT, GRASS, WATER, MOUNT, ITEM_KEYS, ITEM_NAME,
+  get G() { return G; }, RT, newGame, load, serialize, step, strokeBegin, strokeTo, strokeEnd, strokeCancel, eraseBegin, eraseTo, eraseEnd,
+  undo, canUndo, placeCheck, place, chooseUpgrade, lightPhase, lightGroups, groupOf, findPath, destDist, idx, cX, cY, tX, tY, ek, dk, other, inB
+};
+
+if (typeof document === 'undefined' || (typeof window !== 'undefined' && window.__SPITS_CORE_ONLY__)) { globalThis.SpitsCore = Core; return; }
+
+/* =====================================================================
+   INTERFACE: tekenen, invoer, geluid, menu's, opslaan
+   ===================================================================== */
+const $ = s => document.getElementById(s);
+const cv = $('cv'), ctx = cv.getContext('2d', { alpha: false });
+const SIM_DT = 1 / 60;
+let DPR = 1, SW = 0, SH = 0;
+const view = { x0: 0, y0: 0, x1: 100, y1: 100, cx: 50, cy: 50 };
+const cam = { cx: W / 2, cy: H / 2, s: 30, zoom: 1, panX: 0, panY: 0, init: false, snap: false };
+let paused = true, speed = 1, eraser = false, hwyA = -1, hwyB = -1, drag = null, gesture = null, preview = null, lastFrame = 0, acc = 0, needRender = true;
+const fx = [];
+
+/* ---------- opslag ---------- */
+const Store = {
+  get(k, d) { try { const v = localStorage.getItem('spits.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('spits.' + k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem('spits.' + k); } catch (e) {} }
+};
+const settings = Object.assign({ sound: true, tips: false }, Store.get('settings', {}));
+const scores = Object.assign({ best: 0, daily: {}, list: [] }, Store.get('scores', {}));
+function saveSettings() { Store.set('settings', settings); }
+let saveT = 0;
+function saveNow() { if (G && !G.over) Store.set('save', Core.serialize()); }
+
+/* ---------- geluid (Web Audio, gegenereerd) ---------- */
+const Snd = {
+  ctx: null, master: null, last: {},
+  unlock() {
+    try {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        this.ctx = new AC(); this.master = this.ctx.createGain(); this.master.gain.value = settings.sound ? 0.55 : 0; this.master.connect(this.ctx.destination);
+      }
+      if (this.ctx.state !== 'running') this.ctx.resume();
+    } catch (e) {}
+  },
+  setOn(on) { if (this.master) this.master.gain.setTargetAtTime(on ? 0.55 : 0, this.ctx.currentTime, 0.03); },
+  tone(f, dur, o) {
+    const c = this.ctx; if (!c || !settings.sound || c.state !== 'running') return;
+    o = o || {}; const t = c.currentTime + (o.at || 0);
+    const osc = c.createOscillator(), g = c.createGain();
+    osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(f, t);
+    if (o.slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, f * o.slide), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.vol || 0.1, t + (o.att || 0.006)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g); g.connect(this.master); osc.start(t); osc.stop(t + dur + 0.03);
+  },
+  play(name, arg) {
+    if (!this.ctx || !settings.sound) return;
+    const now = performance.now(), gap = { road: 45, pick: 65, home: 90, erase: 50, warn: 900, spawnH: 120 }[name] || 0;
+    if (gap && now - (this.last[name] || 0) < gap) return; this.last[name] = now;
+    const SC = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+    switch (name) {
+      case 'road': this.tone(540 + Math.random() * 90, 0.05, { type: 'triangle', vol: 0.05 }); break;
+      case 'erase': this.tone(300, 0.08, { type: 'triangle', vol: 0.06, slide: 0.6 }); break;
+      case 'pick': { const f = SC[(arg || 0) % 6]; this.tone(f, 0.16, { vol: 0.08 }); this.tone(f * 1.5, 0.12, { vol: 0.035, at: 0.05 }); break; }
+      case 'home': this.tone(SC[(arg || 0) % 6] * 2, 0.06, { vol: 0.025 }); break;
+      case 'spawnH': this.tone(392, 0.22, { type: 'triangle', vol: 0.06 }); break;
+      case 'spawnD': [261.63, 329.63, 392].forEach((f, i) => this.tone(f, 0.6, { vol: 0.05, at: i * 0.04, att: 0.03 })); break;
+      case 'week': [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.25, { vol: 0.07, at: i * 0.08 })); break;
+      case 'place': this.tone(196, 0.14, { vol: 0.12, slide: 0.6 }); this.tone(392, 0.1, { vol: 0.05, type: 'triangle' }); break;
+      case 'deny': this.tone(150, 0.14, { type: 'square', vol: 0.03 }); break;
+      case 'warn': this.tone(220, 0.35, { vol: 0.07 }); this.tone(208, 0.35, { vol: 0.05, at: 0.18 }); break;
+      case 'over': this.tone(523.25, 0.9, { vol: 0.09, slide: 0.5, att: 0.02 }); this.tone(392, 1.1, { vol: 0.06, slide: 0.5, at: 0.15 }); break;
+      case 'click': this.tone(720, 0.03, { type: 'triangle', vol: 0.04 }); break;
+    }
+  }
+};
+['pointerdown', 'touchend', 'click'].forEach(ev => window.addEventListener(ev, () => Snd.unlock(), { capture: true, passive: true }));
+
+/* ---------- kleuren & thema ---------- */
+const PAL = {
+  light: { outside: '#e4ddd0', ground: '#f3efe7', dim: 'rgba(228,221,208,0.74)', edge: 'rgba(70,60,40,0.25)', dots: 'rgba(70,60,40,0.13)',
+    water: '#a9d2e5', waterLine: 'rgba(255,255,255,0.6)', mount: '#ddcdb5', mountLine: '#b8a486', road: '#4a5263', rail: '#958c7b', island: '#cfe1c2',
+    tunnel: 'rgba(74,82,99,0.45)', portal: '#3a3f4a', hwy: '#fbfaf6', hwyLine: '#c4bcab', hwyEdge: '#9b9384', hwyShadow: 'rgba(60,45,20,0.18)', shadow: 'rgba(60,45,20,0.16)',
+    pin: '#ffffff', warn: '#e5484d', text: '#2b2f38', glass: 'rgba(255,255,255,0.62)', ok: 'rgba(46,170,110,0.45)', bad: 'rgba(229,72,77,0.45)', post: '#2b2f38',
+    house: ['#ef604d', '#1fa797', '#eaa125', '#8669ee', '#2f8fe6', '#e4579c'] },
+  dark: { outside: '#0e1117', ground: '#181c25', dim: 'rgba(14,17,23,0.72)', edge: 'rgba(255,255,255,0.18)', dots: 'rgba(255,255,255,0.07)',
+    water: '#1d3b50', waterLine: 'rgba(140,200,235,0.25)', mount: '#302b25', mountLine: '#51483b', road: '#5a6379', rail: '#3d4352', island: '#24352a',
+    tunnel: 'rgba(150,160,185,0.35)', portal: '#07090d', hwy: '#8d96ab', hwyLine: '#5d6578', hwyEdge: '#6b7487', hwyShadow: 'rgba(0,0,0,0.5)', shadow: 'rgba(0,0,0,0.42)',
+    pin: '#ffffff', warn: '#ff5f63', text: '#e9ebf1', glass: 'rgba(255,255,255,0.55)', ok: 'rgba(70,210,140,0.45)', bad: 'rgba(255,95,99,0.5)', post: '#0b0d12',
+    house: ['#ff7563', '#30c5b2', '#ffbe45', '#a088ff', '#4fa8ff', '#ff6fb1'] }
+};
+const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+let P = mq && mq.matches ? PAL.dark : PAL.light;
+if (mq) { const f = () => { P = mq.matches ? PAL.dark : PAL.light; needRender = true; }; if (mq.addEventListener) mq.addEventListener('change', f); else if (mq.addListener) mq.addListener(f); }
+
+/* ---------- iconen ---------- */
+const ICON = {
+  bridge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 10h20M4 10v8M20 10v8"/><path d="M4 18c2-5 14-5 16 0"/><path d="M2 21c2-1 4-1 6 0s4 1 6 0 4-1 6 0" stroke-width="1.6"/></svg>',
+  tunnel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 20L9 6l4 5 3-3 6 12z"/><path d="M8.5 20v-3a3.5 3.5 0 017 0v3" fill="currentColor"/></svg>',
+  rb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/><path d="M15.5 4.8l2 .7-.7 2"/></svg>',
+  light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="2.5" width="8" height="16" rx="3"/><circle cx="12" cy="6.5" r="1.4" fill="currentColor"/><circle cx="12" cy="10.5" r="1.4" fill="currentColor"/><circle cx="12" cy="14.5" r="1.4" fill="currentColor"/><path d="M12 18.5V22"/></svg>',
+  hwy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18L21 6"/><path d="M5 21L23 9" stroke-width="1.4" opacity=".6"/><path d="M1 15L19 3" stroke-width="1.4" opacity=".6"/><path d="M6 20v2M18 12v3"/></svg>'
+};
+const ITEM_DESC = {
+  bridge: 'Overspant water (max. 5 vakjes). Sleep hem op een rivier of meer.',
+  tunnel: 'Gaat dwars door een berg (max. 7 vakjes). Sleep hem op een berg.',
+  rb: 'Op een kruispunt: auto’s voegen in en rijden soepel door.',
+  light: 'Regelt een druk kruispunt in twee fasen; meer auto’s tegelijk erover.',
+  hwy: 'Rechte verbinding over alles heen. Auto’s rijden er twee keer zo snel.'
+};
+
+/* ---------- DOM-opbouw ---------- */
+const itemsEl = $('items');
+const itemBtn = {};
+for (const k of ITEM_KEYS) {
+  const b = document.createElement('button'); b.className = 'item off'; b.dataset.k = k; b.setAttribute('aria-label', ITEM_NAME[k]);
+  b.innerHTML = ICON[k] + '<span class="n">0</span>'; itemsEl.appendChild(b); itemBtn[k] = b;
+  b.addEventListener('pointerdown', e => startItemDrag(e, k));
+}
+const elScore = $('score'), elWeek = $('week'), elArc = $('weekArc'), elRoad = $('nRoad'), elChip = $('chip'), elToast = $('toast');
+const hudCache = {};
+function setText(el, key, v) { if (hudCache[key] !== v) { hudCache[key] = v; el.textContent = v; } }
+
+/* ---------- maten, safe areas, camera ---------- */
+function safe() { const cs = getComputedStyle($('probe')); return { t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0, l: parseFloat(cs.paddingLeft) || 0 }; }
+function computeView() {
+  const sa = safe(), top = $('top').getBoundingClientRect(), bar = $('bar').getBoundingClientRect();
+  view.x0 = sa.l + 6; view.x1 = SW - sa.r - 6; view.y0 = top.bottom + 6; view.y1 = SH - sa.b - 6;
+  if (bar.width > bar.height) view.y1 = Math.min(view.y1, bar.top - 6); else view.x1 = Math.min(view.x1, bar.left - 6);
+  if (view.x1 - view.x0 < 50) view.x1 = view.x0 + 50; if (view.y1 - view.y0 < 50) view.y1 = view.y0 + 50;
+  view.cx = (view.x0 + view.x1) / 2; view.cy = (view.y0 + view.y1) / 2;
+}
+function resize() {
+  DPR = Math.min(3, window.devicePixelRatio || 1); SW = window.innerWidth; SH = window.innerHeight;
+  cv.width = Math.round(SW * DPR); cv.height = Math.round(SH * DPR);
+  computeView(); cam.snap = true; needRender = true;
+}
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 120));
+function viewAspect() { return (view.x1 - view.x0) / Math.max(1, view.y1 - view.y0); }
+function fitScale() { const b = G.bounds; return Math.min((view.x1 - view.x0) / (b.x1 - b.x0 + 0.6), (view.y1 - view.y0) / (b.y1 - b.y0 + 0.6)); }
+function clampPan() {
+  const b = G.bounds, s = fitScale() * cam.zoom;
+  const mx = Math.max(0, (b.x1 - b.x0) / 2 + 0.4 - (view.x1 - view.x0) / 2 / s), my = Math.max(0, (b.y1 - b.y0) / 2 + 0.4 - (view.y1 - view.y0) / 2 / s);
+  cam.panX = clamp(cam.panX, -mx, mx); cam.panY = clamp(cam.panY, -my, my);
+}
+function camTarget() { const b = G.bounds; clampPan(); return { s: fitScale() * cam.zoom, cx: (b.x0 + b.x1) / 2 + cam.panX, cy: (b.y0 + b.y1) / 2 + cam.panY }; }
+function updateCam(dt) {
+  if (!G) return; const T = camTarget();
+  if (!cam.init || cam.snap) { cam.s = T.s; cam.cx = T.cx; cam.cy = T.cy; cam.init = true; cam.snap = false; needRender = true; return; }
+  const k = 1 - Math.exp(-dt * 3.2);
+  if (Math.abs(T.s - cam.s) > 0.01 || Math.abs(T.cx - cam.cx) > 0.001 || Math.abs(T.cy - cam.cy) > 0.001) needRender = true;
+  cam.s += (T.s - cam.s) * k; cam.cx += (T.cx - cam.cx) * k; cam.cy += (T.cy - cam.cy) * k;
+}
+function toWorld(px, py) { return { x: (px - view.cx) / cam.s + cam.cx, y: (py - view.cy) / cam.s + cam.cy }; }
+function toScreen(wx, wy) { return { x: (wx - cam.cx) * cam.s + view.cx, y: (wy - cam.cy) * cam.s + view.cy }; }
+function tileAt(px, py) { const w = toWorld(px, py); const x = Math.floor(w.x), y = Math.floor(w.y); return (x < 0 || y < 0 || x >= W || y >= H) ? -1 : idx(x, y); }
+
+/* ---------- caches voor tekenen ---------- */
+let TR = null, RD = null, DOTS = null;
+function blobPath(kind, r) {
+  const p = new Path2D(), ter = G.ter;
+  const is = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? true : ter[idx(x, y)] === kind;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (ter[idx(x, y)] !== kind) continue;
+    const n = is(x, y - 1), s = is(x, y + 1), w = is(x - 1, y), e = is(x + 1, y);
+    const tl = !n && !w ? r : 0, tr = !n && !e ? r : 0, br = !s && !e ? r : 0, bl = !s && !w ? r : 0;
+    const x0 = x - (w ? 0.015 : 0), x1 = x + 1 + (e ? 0.015 : 0), y0 = y - (n ? 0.015 : 0), y1 = y + 1 + (s ? 0.015 : 0);
+    p.moveTo(x0 + tl, y0);
+    if (tr) { p.lineTo(x1 - tr, y0); p.arcTo(x1, y0, x1, y0 + tr, tr); } else p.lineTo(x1, y0);
+    if (br) { p.lineTo(x1, y1 - br); p.arcTo(x1, y1, x1 - br, y1, br); } else p.lineTo(x1, y1);
+    if (bl) { p.lineTo(x0 + bl, y1); p.arcTo(x0, y1, x0, y1 - bl, bl); } else p.lineTo(x0, y1);
+    if (tl) { p.lineTo(x0, y0 + tl); p.arcTo(x0, y0, x0 + tl, y0, tl); } else p.lineTo(x0, y0);
+    p.closePath();
+    // holle hoeken afronden (in de naastgelegen landtegel)
+    const f = r * 0.6;
+    if (n && w && !is(x - 1, y - 1)) { p.moveTo(x, y - f); p.lineTo(x, y); p.lineTo(x - f, y); p.arc(x - f, y - f, f, Math.PI / 2, 0, true); p.closePath(); }
+    if (n && e && !is(x + 1, y - 1)) { p.moveTo(x + 1 + f, y); p.lineTo(x + 1, y); p.lineTo(x + 1, y - f); p.arc(x + 1 + f, y - f, f, Math.PI, Math.PI / 2, true); p.closePath(); }
+    if (s && e && !is(x + 1, y + 1)) { p.moveTo(x + 1, y + 1 + f); p.lineTo(x + 1, y + 1); p.lineTo(x + 1 + f, y + 1); p.arc(x + 1 + f, y + 1 + f, f, -Math.PI / 2, Math.PI, true); p.closePath(); }
+    if (s && w && !is(x - 1, y + 1)) { p.moveTo(x - f, y + 1); p.lineTo(x, y + 1); p.lineTo(x, y + 1 + f); p.arc(x - f, y + 1 + f, f, 0, -Math.PI / 2, true); p.closePath(); }
+  }
+  return p;
+}
+function buildTerrain() {
+  const ridge = new Path2D(), ripple = new Path2D(); const r = new RNG(G.seed + '|deco');
+  const water = blobPath(WATER, 0.45), mount = blobPath(MOUNT, 0.4);
+  for (let t = 0; t < N; t++) {
+    const x = tX(t), y = tY(t);
+    if (G.ter[t] === MOUNT && r.next() < 0.8) {
+      const s = 0.16 + r.next() * 0.12, ox = x + 0.5 + (r.next() - 0.5) * 0.3, oy = y + 0.55 + (r.next() - 0.5) * 0.2;
+      ridge.moveTo(ox - s, oy + s * 0.6); ridge.lineTo(ox, oy - s * 0.6); ridge.lineTo(ox + s, oy + s * 0.6);
+    } else if (G.ter[t] === WATER && r.next() < 0.22) {
+      const ox = x + 0.2 + r.next() * 0.2, oy = y + 0.35 + r.next() * 0.3;
+      ripple.moveTo(ox, oy); ripple.quadraticCurveTo(ox + 0.12, oy - 0.08, ox + 0.24, oy); ripple.quadraticCurveTo(ox + 0.36, oy + 0.08, ox + 0.48, oy);
+    }
+  }
+  TR = { seed: G.seed, water, mount, ridge, ripple, ter: G.ter };
+}
+function buildDots() {
+  const b = G.bounds, p = new Path2D();
+  for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) p.rect(x - 0.03, y - 0.03, 0.06, 0.06);
+  DOTS = { ver: G.boundsVer, g: G, p };
+}
+function buildRoads() {
+  const road = new Path2D(), link = new Path2D(), deck = new Path2D(), tun = new Path2D(), hwy = new Path2D(), dots = new Path2D();
+  const rbs = [], lights = [], portals = [], ramps = [], loose = [];
+  for (const e of G.edges.values()) {
+    const ax = cX(e.a), ay = cY(e.a), bx = cX(e.b), by = cY(e.b);
+    if (e.kind === E_ROAD || e.kind === E_BRIDGE) { road.moveTo(ax, ay); road.lineTo(bx, by); }
+    if (e.kind === E_BRIDGE) { deck.moveTo(ax, ay); deck.lineTo(bx, by); }
+    else if (e.kind === E_LINK) { link.moveTo(ax, ay); link.lineTo(bx, by); }
+    else if (e.kind === E_TUNNEL) { tun.moveTo(ax, ay); tun.lineTo(bx, by); portals.push([e.a, e.b], [e.b, e.a]); }
+    else if (e.kind === E_HWY) {
+      const l = e.len, ux = (bx - ax) / l, uy = (by - ay) / l, k = 0.56;
+      hwy.moveTo(ax + ux * k, ay + uy * k); hwy.lineTo(bx - ux * k, by - uy * k); ramps.push(e.a, e.b);
+    }
+  }
+  for (let t = 0; t < N; t++) {
+    if (!G.road[t]) continue;
+    let n = 0; for (const e of G.adj[t]) if (e.kind === E_ROAD || e.kind === E_BRIDGE) n++;
+    if (n === 0) { dots.moveTo(cX(t) + 0.28, cY(t)); dots.arc(cX(t), cY(t), 0.28, 0, TAU); }
+    if (G.nodeK[t] === K_RB) rbs.push(t); else if (G.nodeK[t] === K_LIGHT) lights.push(t);
+    if (G.owner[t]) { let conn = 0; for (const e of G.adj[t]) if (!e.sid && e.kind !== E_LINK) conn++; if (!conn) loose.push(t); }
+  }
+  RD = { ver: G.graphVer, g: G, road, link, deck, tun, hwy, dots, rbs, lights, portals, ramps, loose };
+}
+
+/* ---------- tekenen ---------- */
+function roundRect(c, x, y, w, h, r) { c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+const easeBack = t => { t = clamp(t, 0, 1); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+function angLerp(a, b, t) { let d = mod(b - a + Math.PI, TAU) - Math.PI; return a + d * t; }
+function carPose(c, ia) {
+  let x = c.px + (c.x - c.px) * ia, y = c.py + (c.y - c.py) * ia, a = angLerp(c.pa, c.a, ia);
+  if (c.blendT > 0) { const k = 1 - c.blendT / BLEND, e = k * k * (3 - 2 * k); x = c.bx + (x - c.bx) * e; y = c.by + (y - c.by) * e; a = angLerp(c.ba, a, e); }
+  return { x, y, a };
+}
+function render(now) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = P.outside; ctx.fillRect(0, 0, cv.width, cv.height);
+  if (!G) return;
+  if (!TR || TR.ter !== G.ter) buildTerrain();
+  if (!DOTS || DOTS.ver !== G.boundsVer || DOTS.g !== G) buildDots();
+  if (!RD || RD.ver !== G.graphVer || RD.g !== G) buildRoads();
+  const S = cam.s * DPR;
+  ctx.setTransform(S, 0, 0, S, (view.cx - cam.cx * cam.s) * DPR, (view.cy - cam.cy * cam.s) * DPR);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.fillStyle = P.ground; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = P.water; ctx.fill(TR.water);
+  ctx.strokeStyle = P.waterLine; ctx.lineWidth = 0.045; ctx.stroke(TR.ripple);
+  ctx.fillStyle = P.mount; ctx.fill(TR.mount);
+  ctx.strokeStyle = P.mountLine; ctx.lineWidth = 0.065; ctx.stroke(TR.ridge);
+  const b = G.bounds;
+  ctx.fillStyle = P.dim; ctx.beginPath(); ctx.rect(-60, -60, W + 120, H + 120); ctx.rect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); ctx.fill('evenodd');
+  ctx.fillStyle = P.dots; ctx.fill(DOTS.p);
+  ctx.strokeStyle = P.edge; ctx.lineWidth = 0.05; ctx.setLineDash([0.25, 0.2]); ctx.strokeRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); ctx.setLineDash([]);
+  const ia = clamp(acc / SIM_DT, 0, 1);
+  // wegen
+  ctx.strokeStyle = P.rail; ctx.lineWidth = 0.8; ctx.stroke(RD.deck);
+  ctx.strokeStyle = P.road; ctx.lineWidth = 0.56; ctx.stroke(RD.road);
+  ctx.lineWidth = 0.34; ctx.stroke(RD.link);
+  ctx.fillStyle = P.road; ctx.fill(RD.dots);
+  ctx.strokeStyle = P.tunnel; ctx.lineWidth = 0.1; ctx.setLineDash([0.16, 0.18]); ctx.stroke(RD.tun); ctx.setLineDash([]);
+  for (const [a, o] of RD.portals) {
+    const [dx, dy] = Core_dir(a, o), x = cX(a) + dx * 0.42, y = cY(a) + dy * 0.42, ang = Math.atan2(dy, dx);
+    ctx.fillStyle = P.portal; ctx.beginPath(); ctx.arc(x, y, 0.3, ang - Math.PI / 2, ang + Math.PI / 2); ctx.closePath(); ctx.fill();
+  }
+  for (const t of RD.rbs) {
+    ctx.fillStyle = P.road; ctx.beginPath(); ctx.arc(cX(t), cY(t), 0.47, 0, TAU); ctx.fill();
+    ctx.fillStyle = P.island; ctx.beginPath(); ctx.arc(cX(t), cY(t), 0.17, 0, TAU); ctx.fill();
+  }
+  // auto's op de grond
+  drawCars(ia, false);
+  // gebouwen
+  drawBuildings(now);
+  // snelwegen
+  if (RD.ramps.length) {
+    ctx.save(); ctx.translate(0.07, 0.11); ctx.strokeStyle = P.hwyShadow; ctx.lineWidth = 0.62; ctx.stroke(RD.hwy); ctx.restore();
+    ctx.strokeStyle = P.hwyEdge; ctx.lineWidth = 0.66; ctx.stroke(RD.hwy);
+    ctx.strokeStyle = P.hwy; ctx.lineWidth = 0.54; ctx.stroke(RD.hwy);
+    ctx.strokeStyle = P.hwyLine; ctx.lineWidth = 0.05; ctx.setLineDash([0.28, 0.22]); ctx.stroke(RD.hwy); ctx.setLineDash([]);
+    drawCars(ia, true);
+  }
+  // verkeerslichten
+  for (const t of RD.lights) drawLight(t);
+  // losse uiteinden (brug/tunnel/snelweg niet aangesloten)
+  if (RD.loose.length) {
+    const pulse = 0.5 + 0.5 * Math.sin(now / 260);
+    ctx.strokeStyle = P.warn; ctx.globalAlpha = 0.35 + 0.45 * pulse; ctx.lineWidth = 0.07;
+    for (const t of RD.loose) { ctx.beginPath(); ctx.arc(cX(t), cY(t), 0.42, 0, TAU); ctx.stroke(); }
+    ctx.globalAlpha = 1; needRender = true;
+  }
+  drawPreview(now);
+  drawFx(now);
+}
+function Core_dir(a, b) { const dx = cX(b) - cX(a), dy = cY(b) - cY(a), l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; }
+function drawLight(t) {
+  const mask = Core.lightGroups(t), ph = Core.lightPhase(t);
+  ctx.fillStyle = P.post; ctx.beginPath(); ctx.arc(cX(t), cY(t), 0.1, 0, TAU); ctx.fill();
+  for (const e of G.adj[t]) {
+    const m = other(e, t), [dx, dy] = Core_dir(m, t);
+    const g = Core.groupOf(m, t), green = mask !== 3 || ph.g === g, amber = mask === 3 && ph.amber && ph.ag === g;
+    const x = cX(t) - dx * 0.43 - dy * 0.22, y = cY(t) - dy * 0.43 + dx * 0.22;
+    ctx.fillStyle = P.post; ctx.beginPath(); ctx.arc(x, y, 0.105, 0, TAU); ctx.fill();
+    ctx.fillStyle = amber ? '#f2b33d' : green ? '#35c37a' : '#ec4b4f'; ctx.beginPath(); ctx.arc(x, y, 0.07, 0, TAU); ctx.fill();
+  }
+}
+const carBuf = [[], [], [], [], [], []];
+function drawCars(ia, hwyLayer) {
+  for (const a of carBuf) a.length = 0;
+  const solo = [];
+  for (const c of G.cars) {
+    if (c.st !== 'drive' && c.st !== 'fade') continue;
+    if ((c.lvl === 1) !== hwyLayer) continue;
+    let alpha = 1;
+    if (c.st === 'fade') alpha = clamp(c.fadeT / 0.5, 0, 1);
+    if (c.ghost > 0) alpha *= 0.42;
+    if (c.tun > 0) alpha *= 1 - c.tun;
+    if (alpha <= 0.02) continue;
+    const p = carPose(c, ia);
+    if (alpha < 0.99) solo.push([c, p, alpha]); else carBuf[c.col].push(p);
+  }
+  const l = CAR_LEN / 2 * 1.1 - 0.025, w = CAR_W / 2 * 1.12 - 0.025, sc = hwyLayer ? 1.08 : 1;
+  const quad = (pp, p, L, Wd) => {
+    const hx = Math.cos(p.a), hy = Math.sin(p.a);
+    pp.moveTo(p.x + hx * L - hy * Wd, p.y + hy * L + hx * Wd); pp.lineTo(p.x + hx * L + hy * Wd, p.y + hy * L - hx * Wd);
+    pp.lineTo(p.x - hx * L + hy * Wd, p.y - hy * L - hx * Wd); pp.lineTo(p.x - hx * L - hy * Wd, p.y - hy * L + hx * Wd); pp.closePath();
+  };
+  const glass = (pp, p) => {
+    const hx = Math.cos(p.a), hy = Math.sin(p.a), f = l * sc * 0.55, g2 = l * sc * 0.1, ww = w * sc * 0.75;
+    pp.moveTo(p.x + hx * f - hy * ww, p.y + hy * f + hx * ww); pp.lineTo(p.x + hx * f + hy * ww, p.y + hy * f - hx * ww);
+    pp.lineTo(p.x + hx * g2 + hy * ww, p.y + hy * g2 - hx * ww); pp.lineTo(p.x + hx * g2 - hy * ww, p.y + hy * g2 + hx * ww); pp.closePath();
+  };
+  ctx.lineWidth = 0.05; ctx.lineJoin = 'round';
+  const gl = new Path2D();
+  for (let col = 0; col < 6; col++) {
+    const arr = carBuf[col]; if (!arr.length) continue;
+    const pp = new Path2D(); for (const p of arr) { quad(pp, p, l * sc, w * sc); glass(gl, p); }
+    ctx.fillStyle = P.house[col]; ctx.strokeStyle = P.house[col]; ctx.fill(pp); ctx.stroke(pp);
+  }
+  ctx.fillStyle = P.glass; ctx.fill(gl);
+  for (const [c, p, alpha] of solo) {
+    ctx.globalAlpha = alpha; const pp = new Path2D(); quad(pp, p, l * sc, w * sc);
+    ctx.fillStyle = P.house[c.col]; ctx.strokeStyle = P.house[c.col]; ctx.fill(pp); ctx.stroke(pp);
+  }
+  ctx.globalAlpha = 1;
+}
+function drawBuildings(now) {
+  const T = G.time;
+  ctx.fillStyle = P.shadow;
+  const shadow = new Path2D();
+  for (const h of G.houses) { const s = easeBack((T - h.born) / 0.45) * 0.66; if (s <= 0) continue; roundRect(shadow, h.x + 0.5 - s / 2 + 0.06, h.y + 0.5 - s / 2 + 0.09, s, s, 0.14 * s); }
+  for (const d of G.dests) { const s = easeBack((T - d.born) / 0.5); if (s <= 0) continue; const w = (d.w - 0.18) * s, hh = (d.h - 0.18) * s; roundRect(shadow, d.cx - w / 2 + 0.07, d.cy - hh / 2 + 0.1, w, hh, 0.22); }
+  ctx.fill(shadow);
+  for (const h of G.houses) {
+    const s = easeBack((T - h.born) / 0.45); if (s <= 0) continue;
+    const x = h.x + 0.5, y = h.y + 0.5, z = 0.66 * s;
+    ctx.fillStyle = P.road; ctx.fillRect(x + (h.dx ? h.dx * z / 2 - (h.dx < 0 ? 0.5 - z / 2 : 0) : -0.12), y + (h.dy ? h.dy * z / 2 - (h.dy < 0 ? 0.5 - z / 2 : 0) : -0.12),
+      h.dx ? 0.5 - z / 2 : 0.24, h.dy ? 0.5 - z / 2 : 0.24);
+    ctx.fillStyle = P.house[h.color]; ctx.beginPath(); roundRect(ctx, x - z / 2, y - z / 2, z, z, 0.15 * z); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.beginPath(); roundRect(ctx, x - z / 2 + 0.07 * s, y - z / 2 + 0.07 * s, z - 0.14 * s, z * 0.42, 0.1 * z); ctx.fill();
+    let home = 0; for (const c of h.cars) if (c.st === 'home') home++;
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    for (let i = 0; i < home; i++) { ctx.beginPath(); ctx.arc(x + (home === 2 ? (i ? 0.11 : -0.11) : 0), y + 0.12 * s, 0.065 * s, 0, TAU); ctx.fill(); }
+  }
+  for (const d of G.dests) {
+    const s = easeBack((T - d.born) / 0.5); if (s <= 0) continue;
+    const col = P.house[d.color];
+    for (const en of d.ents) {
+      const ix = cX(en.inner), iy = cY(en.inner);
+      ctx.fillStyle = P.road;
+      if (en.dx) ctx.fillRect(ix + en.dx * 0.2 - (en.dx < 0 ? 0.3 : 0), iy - 0.17, 0.3, 0.34); else ctx.fillRect(ix - 0.17, iy + en.dy * 0.2 - (en.dy < 0 ? 0.3 : 0), 0.34, 0.3);
+    }
+    const w = (d.w - 0.18) * s, hh = (d.h - 0.18) * s;
+    ctx.fillStyle = col; ctx.beginPath(); roundRect(ctx, d.cx - w / 2, d.cy - hh / 2, w, hh, 0.22); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 0.06; ctx.beginPath(); roundRect(ctx, d.cx - w / 2 + 0.1, d.cy - hh / 2 + 0.1, w - 0.2, hh - 0.2, 0.15); ctx.stroke();
+    for (const en of d.ents) {
+      ctx.fillStyle = 'rgba(0,0,0,0.22)'; const ix = cX(en.inner) + en.dx * 0.28, iy = cY(en.inner) + en.dy * 0.28;
+      ctx.beginPath(); ctx.arc(ix, iy, 0.12, 0, TAU); ctx.fill();
+    }
+    // pins (pakketjes)
+    const shown = Math.min(d.pins, d.cap);
+    for (let i = 0; i < shown; i++) {
+      const px = d.x + (i % d.w) + 0.5, py = d.y + Math.floor(i / d.w) + 0.5;
+      const k = easeBack((T - (d.slotBorn[i] || 0)) / 0.35) * s, z = 0.17 * k;
+      ctx.fillStyle = P.pin; ctx.beginPath(); ctx.moveTo(px, py - z); ctx.lineTo(px + z, py); ctx.lineTo(px, py + z); ctx.lineTo(px - z, py); ctx.closePath(); ctx.fill();
+    }
+    if (d.pins > d.cap || d.timer > 0) {
+      const R = Math.max(d.w, d.h) / 2 + 0.42, prog = clamp(d.timer / OVER_T, 0, 1), pulse = d.pins > d.cap ? 0.6 + 0.4 * Math.sin(now / 160) : 0.5;
+      ctx.lineWidth = 0.13; ctx.strokeStyle = P.warn; ctx.globalAlpha = 0.18; ctx.beginPath(); ctx.arc(d.cx, d.cy, R, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = pulse; ctx.beginPath(); ctx.arc(d.cx, d.cy, R, -Math.PI / 2, -Math.PI / 2 + prog * TAU); ctx.stroke(); ctx.globalAlpha = 1;
+      if (d.pins > d.cap) {
+        const extra = d.pins - d.cap, bx = d.cx + R * 0.72, by = d.cy - R * 0.72;
+        ctx.fillStyle = P.warn; ctx.beginPath(); ctx.arc(bx, by, 0.3, 0, TAU); ctx.fill();
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const sp = toScreen(bx, by);
+        ctx.fillStyle = '#fff'; ctx.font = '700 ' + Math.round(cam.s * 0.34 * DPR) + 'px -apple-system,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('+' + extra, sp.x * DPR, sp.y * DPR + 1); ctx.restore();
+      }
+      needRender = true;
+    }
+  }
+}
+function drawPreview(now) {
+  const pv = preview;
+  if (pv) {
+    if (pv.k === 'bridge' || pv.k === 'tunnel') {
+      if (pv.c && pv.c.ok) {
+        ctx.fillStyle = P.ok; for (const t of pv.c.span) ctx.fillRect(tX(t) + 0.06, tY(t) + 0.06, 0.88, 0.88);
+        ctx.strokeStyle = P.road; ctx.globalAlpha = 0.6; ctx.lineWidth = 0.56; ctx.beginPath(); ctx.moveTo(cX(pv.c.a), cY(pv.c.a)); ctx.lineTo(cX(pv.c.b), cY(pv.c.b)); ctx.stroke(); ctx.globalAlpha = 1;
+      } else if (pv.t >= 0) { ctx.fillStyle = P.bad; ctx.fillRect(tX(pv.t) + 0.06, tY(pv.t) + 0.06, 0.88, 0.88); }
+    } else if (pv.t >= 0) {
+      ctx.fillStyle = pv.c && pv.c.ok ? P.ok : P.bad; ctx.beginPath(); ctx.arc(cX(pv.t), cY(pv.t), 0.5, 0, TAU); ctx.fill();
+    }
+  }
+  if (hwyA >= 0) {
+    const pulse = 0.5 + 0.5 * Math.sin(now / 200);
+    if (hwyB >= 0) {
+      const c = Core.placeCheck('hwy', hwyA, hwyB);
+      ctx.strokeStyle = c.ok ? P.ok : P.bad; ctx.lineWidth = 0.56; ctx.beginPath(); ctx.moveTo(cX(hwyA), cY(hwyA)); ctx.lineTo(cX(hwyB), cY(hwyB)); ctx.stroke();
+    }
+    ctx.fillStyle = P.hwy; ctx.strokeStyle = P.hwyEdge; ctx.lineWidth = 0.06;
+    ctx.beginPath(); ctx.arc(cX(hwyA), cY(hwyA), 0.34 + 0.06 * pulse, 0, TAU); ctx.fill(); ctx.stroke();
+    needRender = true;
+  }
+  if (gesture && gesture.type === 'erase' && gesture.t >= 0) {
+    ctx.strokeStyle = P.warn; ctx.lineWidth = 0.08; ctx.strokeRect(tX(gesture.t) + 0.05, tY(gesture.t) + 0.05, 0.9, 0.9);
+  }
+}
+function addFx(kind, o) { fx.push(Object.assign({ kind, t0: lastFrame || performance.now() }, o)); if (fx.length > 80) fx.shift(); needRender = true; }
+function drawFx(now) {
+  for (let i = fx.length - 1; i >= 0; i--) {
+    const f = fx[i], age = Math.max(0, (now - f.t0) / 1000);
+    const life = f.kind === 'float' ? 0.9 : f.kind === 'ripple' ? 0.7 : 0.4;
+    if (age > life) { fx.splice(i, 1); continue; }
+    const k = age / life;
+    if (f.kind === 'pop') {
+      ctx.globalAlpha = 1 - k; ctx.strokeStyle = P.pin; ctx.lineWidth = 0.06; const z = 0.17 + k * 0.3;
+      ctx.beginPath(); ctx.moveTo(f.x, f.y - z); ctx.lineTo(f.x + z, f.y); ctx.lineTo(f.x, f.y + z); ctx.lineTo(f.x - z, f.y); ctx.closePath(); ctx.stroke();
+    } else if (f.kind === 'ripple') {
+      ctx.globalAlpha = (1 - k) * 0.6; ctx.strokeStyle = f.col; ctx.lineWidth = 0.08; ctx.beginPath(); ctx.arc(f.x, f.y, 0.4 + k * (f.r || 1.4), 0, TAU); ctx.stroke();
+    } else if (f.kind === 'float') {
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const sp = toScreen(f.x, f.y - 0.4 - k * 0.7);
+      ctx.globalAlpha = 1 - k * k; ctx.fillStyle = f.col; ctx.font = '800 ' + Math.round(Math.max(12, cam.s * 0.45) * DPR) + 'px -apple-system,system-ui,sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(f.text, sp.x * DPR, sp.y * DPR); ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (fx.length) needRender = true;
+}
+
+/* ---------- gebeurtenissen uit de kern ---------- */
+function drainEvents() {
+  if (!G || !G.ev.length) return;
+  const evs = G.ev.splice(0, G.ev.length);
+  for (const e of evs) {
+    switch (e.t) {
+      case 'road': Snd.play('road'); break;
+      case 'erase': Snd.play('erase'); break;
+      case 'noroad': flashRoad(); toast('Geen wegtegels meer — volgende week krijg je er nieuwe'); Snd.play('deny'); break;
+      case 'pick': addFx('pop', { x: e.x, y: e.y }); Snd.play('pick', e.col); break;
+      case 'home': addFx('float', { x: e.x, y: e.y, text: '+1', col: P.house[e.col] }); Snd.play('home', e.col); break;
+      case 'spawnH': addFx('ripple', { x: e.x, y: e.y, col: P.house[e.col], r: 0.9 }); Snd.play('spawnH'); break;
+      case 'spawnD': addFx('ripple', { x: e.x, y: e.y, col: P.house[e.col], r: 2 }); Snd.play('spawnD'); break;
+      case 'warn': Snd.play('warn'); break;
+      case 'place': Snd.play('place'); break;
+      case 'gift': toast('Nieuwe bestemming aan de overkant: je krijgt een ' + ITEM_NAME[e.k].toLowerCase() + '.'); break;
+      case 'week': Snd.play('week'); showUpgrade(); saveNow(); break;
+      case 'over': Snd.play('over'); onGameOver(); break;
+    }
+  }
+}
+
+/* ---------- toasts & HUD ---------- */
+let toastT = 0;
+function toast(msg) { if (!msg) return; elToast.textContent = msg; elToast.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => elToast.classList.remove('show'), 2200); }
+function flashRoad() { const el = $('iRoad'); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+function updateHUD() {
+  const ng = !G; if (hudCache.ng !== ng) { hudCache.ng = ng; document.body.classList.toggle('nogame', ng); if (!ng) computeView(); }
+  if (!G) return;
+  setText(elScore, 'score', String(G.score));
+  setText(elWeek, 'week', String(G.week + 1));
+  const prog = clamp(1 - (G.nextWeekT - G.time) / WEEK, 0, 1), off = (56.55 * (1 - prog)).toFixed(1);
+  if (hudCache.arc !== off) { hudCache.arc = off; elArc.setAttribute('stroke-dashoffset', off); }
+  setText(elRoad, 'road', String(G.inv.road));
+  let layout = false;
+  for (const k of ITEM_KEYS) {
+    const n = G.inv[k], key = 'it' + k;
+    if (hudCache[key] !== n) {
+      const was = hudCache[key]; hudCache[key] = n; const b = itemBtn[k];
+      b.querySelector('.n').textContent = n;
+      const off2 = n <= 0; if (b.classList.contains('off') !== off2) { b.classList.toggle('off', off2); layout = true; }
+      if (was !== undefined && n > was) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+    }
+  }
+  const u = Core.canUndo(); if (hudCache.undo !== u) { hudCache.undo = u; $('bUndo').classList.toggle('dis', !u); }
+  const ps = paused ? 'p' : speed; if (hudCache.speed !== ps) {
+    hudCache.speed = ps; $('bPause').classList.toggle('on', paused); $('b1').classList.toggle('on', !paused && speed === 1); $('b2').classList.toggle('on', !paused && speed === 2);
+  }
+  const showChip = paused && !G.over && !G.pend && !anyOverlay();
+  if (hudCache.chip !== showChip) { hudCache.chip = showChip; elChip.classList.toggle('hidden', !showChip); }
+  $('bErase').classList.toggle('on', eraser);
+  if (layout) { computeView(); }
+}
+function anyOverlay() { return ['ovMenu', 'ovUp', 'ovOver', 'ovTips'].some(id => !$(id).classList.contains('hidden')); }
+
+/* ---------- invoer op het canvas ---------- */
+const ptrs = new Map();
+function pinchInfo() { const a = [...ptrs.values()]; const dx = a[1].x - a[0].x, dy = a[1].y - a[0].y; return { d: Math.max(20, Math.hypot(dx, dy)), mx: (a[0].x + a[1].x) / 2, my: (a[0].y + a[1].y) / 2 }; }
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (!G || G.over || G.pend || anyOverlay()) return;
+  if (ptrs.size === 2) {
+    if (gesture && (gesture.type === 'draw' || gesture.type === 'erase')) Core.strokeCancel();
+    const pi = pinchInfo(), wp = toWorld(pi.mx, pi.my);
+    gesture = { type: 'pinch', d0: pi.d, z0: cam.zoom, wx: wp.x, wy: wp.y }; needRender = true; return;
+  }
+  if (ptrs.size > 2) return;
+  const t = tileAt(e.clientX, e.clientY);
+  if (hwyA >= 0) { gesture = { type: 'hwy' }; hwyB = t; needRender = true; return; }
+  if (eraser) { gesture = { type: 'erase', t }; Core.eraseBegin(t); }
+  else { gesture = { type: 'draw', last: t }; Core.strokeBegin(t); }
+  drainEvents(); needRender = true;
+}, { passive: false });
+cv.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  e.preventDefault();
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (!gesture) return;
+  if (gesture.type === 'pinch' && ptrs.size >= 2) {
+    const pi = pinchInfo();
+    cam.zoom = clamp(gesture.z0 * pi.d / gesture.d0, 1, 3.5);
+    const s = fitScale() * cam.zoom, b = G.bounds;
+    const cxW = gesture.wx - (pi.mx - view.cx) / s, cyW = gesture.wy - (pi.my - view.cy) / s;
+    cam.panX = cxW - (b.x0 + b.x1) / 2; cam.panY = cyW - (b.y0 + b.y1) / 2; clampPan(); cam.snap = true; needRender = true; return;
+  }
+  const w = toWorld(e.clientX, e.clientY), x = Math.floor(w.x), y = Math.floor(w.y);
+  const t = (x < 0 || y < 0 || x >= W || y >= H) ? -1 : idx(x, y);
+  if (gesture.type === 'hwy') { if (t !== hwyB) { hwyB = t; needRender = true; } return; }
+  if (t < 0) return;
+  if (gesture.type === 'erase') { if (t !== gesture.t) { gesture.t = t; Core.eraseTo(t); drainEvents(); needRender = true; } return; }
+  if (gesture.type === 'draw' && t !== gesture.last) {
+    const lx = tX(gesture.last < 0 ? t : gesture.last), ly = tY(gesture.last < 0 ? t : gesture.last);
+    const cheb = Math.max(Math.abs(x - lx), Math.abs(y - ly));
+    const near = Math.hypot(w.x - (x + 0.5), w.y - (y + 0.5)) < 0.44;
+    if (gesture.last < 0 || cheb >= 2 || near) { gesture.last = t; Core.strokeTo(t); drainEvents(); needRender = true; }
+  }
+}, { passive: false });
+function endPointer(e) {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.delete(e.pointerId);
+  if (!gesture) return;
+  if (gesture.type === 'pinch') { if (ptrs.size === 0) gesture = null; return; }
+  if (gesture.type === 'draw') { if (Core.strokeEnd()) saveSoon(); }
+  else if (gesture.type === 'erase') { if (Core.eraseEnd()) saveSoon(); }
+  else if (gesture.type === 'hwy') {
+    if (hwyB >= 0 && hwyB !== hwyA) {
+      const r = Core.place('hwy', hwyA, hwyB);
+      if (r.ok) { hwyA = -1; hwyB = -1; $('hwyBanner').classList.add('hidden'); saveSoon(); }
+      else { toast(r.msg); Snd.play('deny'); hwyB = -1; }
+    } else hwyB = -1;
+  }
+  gesture = null; drainEvents(); needRender = true;
+}
+cv.addEventListener('pointerup', endPointer); cv.addEventListener('pointercancel', endPointer); cv.addEventListener('lostpointercapture', endPointer);
+document.addEventListener('touchmove', e => { if (!e.target.closest || !e.target.closest('.card')) e.preventDefault(); }, { passive: false });
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('dblclick', e => e.preventDefault());
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------- onderdelen uit de balk slepen ---------- */
+const elGhost = $('ghost');
+function startItemDrag(e, k) {
+  e.preventDefault(); e.stopPropagation();
+  if (!G || G.over || G.pend || !(G.inv[k] > 0)) return;
+  if (hwyA >= 0) cancelHwy();
+  drag = { k, id: e.pointerId, moved: false, x0: e.clientX, y0: e.clientY };
+  elGhost.innerHTML = ICON[k]; elGhost.classList.remove('hidden'); moveGhost(e.clientX, e.clientY);
+  preview = { k, t: -1, c: null }; needRender = true;
+}
+function moveGhost(x, y) { elGhost.style.transform = 'translate(' + x + 'px,' + y + 'px)'; elGhost.style.left = '0'; elGhost.style.top = '0'; }
+function overMap(x, y) { return x >= view.x0 - 6 && x <= view.x1 + 6 && y >= view.y0 - 6 && y <= view.y1 + 6; }
+document.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  e.preventDefault(); moveGhost(e.clientX, e.clientY);
+  if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 8) drag.moved = true;
+  const t = overMap(e.clientX, e.clientY) ? tileAt(e.clientX, e.clientY - 36) : -1;
+  if (t !== preview.t) { preview.t = t; preview.c = t >= 0 ? Core.placeCheck(drag.k, t) : null; needRender = true; }
+}, { passive: false });
+function endItemDrag(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const k = drag.k, t = preview ? preview.t : -1, moved = drag.moved;
+  drag = null; preview = null; elGhost.classList.add('hidden'); needRender = true;
+  if (!moved) { toast('Sleep ' + ITEM_NAME[k].toLowerCase() + ' naar de kaart'); return; }
+  if (t < 0) return;
+  if (k === 'hwy') {
+    const c = Core.placeCheck('hwy', t);
+    if (!c.ok) { toast(c.msg); Snd.play('deny'); return; }
+    hwyA = t; hwyB = -1; $('hwyBanner').classList.remove('hidden'); return;
+  }
+  const r = Core.place(k, t);
+  if (!r.ok) { toast(r.msg); Snd.play('deny'); } else saveSoon();
+  drainEvents();
+}
+document.addEventListener('pointerup', endItemDrag); document.addEventListener('pointercancel', endItemDrag);
+function cancelHwy() { hwyA = -1; hwyB = -1; $('hwyBanner').classList.add('hidden'); needRender = true; }
+$('hwyCancel').addEventListener('click', cancelHwy);
+
+/* ---------- knoppen ---------- */
+function setPaused(p) { paused = p; if (!p) lastFrame = performance.now(); needRender = true; }
+$('bPause').addEventListener('click', () => { Snd.play('click'); setPaused(!paused); if (paused) saveNow(); });
+$('b1').addEventListener('click', () => { Snd.play('click'); speed = 1; setPaused(false); });
+$('b2').addEventListener('click', () => { Snd.play('click'); speed = 2; setPaused(false); });
+$('bErase').addEventListener('click', () => { Snd.play('click'); eraser = !eraser; if (eraser && hwyA >= 0) cancelHwy(); updateHUD(); });
+$('bUndo').addEventListener('click', () => { const r = Core.undo(); if (!r.ok) { if (r.msg) toast(r.msg); Snd.play('deny'); } else { Snd.play('erase'); saveSoon(); } needRender = true; });
+$('bMenu').addEventListener('click', () => { Snd.play('click'); showMenu(); });
+$('iRoad').addEventListener('click', () => toast('Wegtegels: elke nieuwe tegel weg kost er één. Gummen geeft ze terug.'));
+window.addEventListener('keydown', e => {
+  if (e.key === ' ') { setPaused(!paused); e.preventDefault(); }
+  else if (e.key === 'z' || e.key === 'Z') $('bUndo').click();
+  else if (e.key === 'e' || e.key === 'E') $('bErase').click();
+  else if (e.key === 'Escape' && hwyA >= 0) cancelHwy();
+});
+let saveSoonT = 0;
+function saveSoon() { clearTimeout(saveSoonT); saveSoonT = setTimeout(saveNow, 800); }
+
+/* ---------- menu's ---------- */
+const LOGO = '<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="currentColor" opacity=".08"/><path d="M10 34c8 0 8-20 16-20s8 12 12 12" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="5" y="29" width="10" height="10" rx="2.5" fill="#ef604d"/><rect x="33" y="17" width="11" height="15" rx="3" fill="#1fa797"/><path d="M38.5 21.5l2 2-2 2-2-2z" fill="#fff"/></svg>';
+function todayStr() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function prettyDate(s) { const [y, m, d] = s.split('-').map(Number); return d + ' ' + ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'][m - 1]; }
+function hideAll() { for (const id of ['ovMenu', 'ovUp', 'ovOver', 'ovTips']) $(id).classList.add('hidden'); }
+let menuWasRunning = false;
+function showMenu() {
+  menuWasRunning = !!(G && !G.over && !paused); if (G && !G.over) { setPaused(true); saveNow(); }
+  const live = G && !G.over, today = todayStr(), daily = scores.daily[today] || 0;
+  const list = scores.list.slice(0, 5).map(s => '<li><span>' + (s.m === 'dag' ? 'Dagelijks · ' : 'Vrij · ') + prettyDate(s.d) + '</span><b>' + s.s + '</b></li>').join('');
+  $('menuCard').innerHTML =
+    '<div class="logo">' + LOGO + '<div><h1>Spits</h1></div></div>' +
+    '<p>Leg wegen aan zodat iedereen op tijd thuis is. Hoe groter de stad, hoe drukker het wordt.</p>' +
+    (live ? '<button class="big" id="mResume">Doorgaan · week ' + (G.week + 1) + ', ' + G.score + ' ritten</button>' : '') +
+    '<button class="big ' + (live ? 'alt' : '') + '" id="mNew">Nieuwe kaart</button>' +
+    '<button class="big alt" id="mDaily">Dagelijkse uitdaging · ' + prettyDate(today) + '</button>' +
+    (G ? '<button class="big alt" id="mSame">Zelfde kaart opnieuw' + (G.daily ? '' : ' · ' + G.seed) + '</button>' : '') +
+    '<div class="row"><button class="big alt" id="mSound">Geluid: ' + (settings.sound ? 'aan' : 'uit') + '</button><button class="big alt" id="mTips">Uitleg</button></div>' +
+    '<div class="stats"><div class="stat"><span>Beste score</span><b>' + scores.best + '</b></div><div class="stat"><span>Vandaag (dagelijks)</span><b>' + daily + '</b></div></div>' +
+    (list ? '<ul class="list">' + list + '</ul>' : '') +
+    '<div class="foot" id="mVer">Werkt offline · voortgang wordt automatisch bewaard</div>';
+  hideAll(); $('ovMenu').classList.remove('hidden');
+  if (live) $('mResume').onclick = () => { hideAll(); if (menuWasRunning) setPaused(false); };
+  $('mNew').onclick = () => startGame(Math.random().toString(36).slice(2, 8), false);
+  $('mDaily').onclick = () => startGame('dag-' + today, true);
+  if (G) $('mSame').onclick = () => startGame(G.seed, G.daily);
+  $('mSound').onclick = () => { settings.sound = !settings.sound; saveSettings(); Snd.unlock(); Snd.setOn(settings.sound); $('mSound').textContent = 'Geluid: ' + (settings.sound ? 'aan' : 'uit'); Snd.play('click'); };
+  $('mTips').onclick = () => showTips(true);
+  if (window.caches && caches.keys) caches.keys().then(k => { const v = k.filter(n => n.indexOf('spits-') === 0).sort().pop(); if (v && $('mVer')) $('mVer').textContent = 'Werkt offline · ' + v + ' · voortgang wordt automatisch bewaard'; }).catch(() => {});
+}
+$('ovMenu').addEventListener('click', e => { if (e.target.id === 'ovMenu' && G && !G.over) { hideAll(); if (menuWasRunning) setPaused(false); } });
+function startGame(seed, daily) {
+  Snd.play('click');
+  Core.newGame(seed, daily, viewAspect());
+  TR = null; RD = null; DOTS = null; fx.length = 0; eraser = false; cancelHwy(); preview = null; drag = null; gesture = null;
+  for (const k in hudCache) delete hudCache[k];
+  cam.zoom = 1; cam.panX = 0; cam.panY = 0; cam.snap = true; speed = 1; acc = 0;
+  hideAll(); updateHUD(); computeView(); saveNow();
+  if (!settings.tips) showTips(false); else setPaused(false);
+}
+const TIPS = [
+  'Sleep met één vinger een weg van een <b>huis</b> naar een <b>bestemming</b> in dezelfde kleur. Diagonaal mag ook.',
+  'Auto’s halen de witte <b>pakketjes</b> op en rijden terug naar huis. Elke rit telt als punt.',
+  'Te veel pakketjes bij een bestemming? Dan loopt er een <b>rode timer</b>. Is die rond, dan is het spel voorbij.',
+  'Wegtegels zijn beperkt. Elke <b>week</b> krijg je nieuwe tegels en kies je een upgrade. Gum (onderin) geeft tegels terug; sleep bruggen, tunnels en meer vanuit de balk. Met twee vingers zoom je in.'
+];
+function showTips(fromMenu) {
+  let i = 0;
+  const draw = () => {
+    $('tipsCard').innerHTML = '<div class="tip"><div class="num">Tip ' + (i + 1) + ' van ' + TIPS.length + '</div><p>' + TIPS[i] + '</p></div>' +
+      '<div class="dots">' + TIPS.map((_, j) => '<i class="' + (j === i ? 'on' : '') + '"></i>').join('') + '</div>' +
+      '<div class="row">' + (i > 0 ? '<button class="big alt" id="tPrev">Terug</button>' : '') + '<button class="big" id="tNext">' + (i < TIPS.length - 1 ? 'Volgende' : (fromMenu ? 'Sluiten' : 'Spelen')) + '</button></div>';
+    if (i > 0) $('tPrev').onclick = () => { i--; draw(); };
+    $('tNext').onclick = () => {
+      Snd.play('click');
+      if (i < TIPS.length - 1) { i++; draw(); return; }
+      settings.tips = true; saveSettings(); hideAll();
+      if (fromMenu) showMenu(); else setPaused(false);
+    };
+  };
+  hideAll(); $('ovTips').classList.remove('hidden'); draw();
+}
+function showUpgrade() {
+  const pd = G.pend; if (!pd) return;
+  $('upCard').innerHTML = '<h2>Week ' + pd.week + '</h2><p>De stad groeit. Je krijgt extra wegtegels en mag één upgrade kiezen.</p>' +
+    '<div class="gain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3L4 21M17 3l3 18"/><path d="M12 4v3M12 10.5v3M12 17v3" stroke-width="2.4"/></svg>+' + pd.roads + ' wegtegels</div>' +
+    pd.choices.map((c, i) => '<button class="choice" data-i="' + i + '"><div class="ic">' + ICON[c.k] + '</div><div><b>' + ITEM_NAME[c.k] + (c.n > 1 ? ' ×' + c.n : '') + '</b><span>' + ITEM_DESC[c.k] + '</span></div></button>').join('');
+  hideAll(); $('ovUp').classList.remove('hidden');
+  for (const b of $('upCard').querySelectorAll('.choice')) b.onclick = () => { Core.chooseUpgrade(+b.dataset.i); Snd.play('place'); hideAll(); updateHUD(); computeView(); cam.snap = false; saveNow(); lastFrame = performance.now(); };
+}
+function onGameOver() {
+  const s = G.score, today = todayStr(), wasBest = s > scores.best;
+  scores.best = Math.max(scores.best, s);
+  if (G.daily) scores.daily[G.seed.replace('dag-', '')] = Math.max(scores.daily[G.seed.replace('dag-', '')] || 0, s);
+  scores.list.unshift({ s, d: today, m: G.daily ? 'dag' : 'vrij' }); scores.list = scores.list.slice(0, 12);
+  const keys = Object.keys(scores.daily).sort(); while (keys.length > 60) delete scores.daily[keys.shift()];
+  Store.set('scores', scores); Store.del('save');
+  const d = G.B[G.overDest];
+  if (d) { cam.zoom = 1; cam.panX = 0; cam.panY = 0; }
+  setTimeout(() => {
+    $('overCard').innerHTML = '<h2>De stad staat vast</h2><p>Een bestemming kreeg te lang te veel aanvragen.</p>' +
+      '<div class="score">' + s + '</div><p>' + (wasBest ? 'Nieuw record!' : 'Beste: ' + scores.best) + ' · week ' + (G.week + 1) + (G.daily ? ' · dagelijkse uitdaging' : '') + '</p>' +
+      '<button class="big" id="oSame">Zelfde kaart opnieuw</button><div class="row"><button class="big alt" id="oNew">Nieuwe kaart</button><button class="big alt" id="oMenu">Menu</button></div>';
+    hideAll(); $('ovOver').classList.remove('hidden');
+    $('oSame').onclick = () => startGame(G.seed, G.daily);
+    $('oNew').onclick = () => startGame(Math.random().toString(36).slice(2, 8), false);
+    $('oMenu').onclick = () => showMenu();
+  }, 1100);
+}
+
+/* ---------- pauze bij wegschakelen, opslaan ---------- */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (G && !G.over) { setPaused(true); saveNow(); } if (Snd.ctx && Snd.ctx.state === 'running') Snd.ctx.suspend().catch(() => {}); }
+  else { lastFrame = performance.now(); needRender = true; }
+});
+window.addEventListener('pagehide', saveNow);
+
+/* ---------- hoofdlus: vaste simulatiestap los van framerate ---------- */
+function frame(now) {
+  requestAnimationFrame(frame);
+  let dt = (now - lastFrame) / 1000; lastFrame = now; if (!(dt > 0)) dt = 0; if (dt > 0.25) dt = 0.25;
+  const running = G && !G.over && !G.pend && !paused && !anyOverlay();
+  if (running) {
+    acc += dt * speed; let n = 0;
+    while (acc >= SIM_DT && n < 10) { Core.step(SIM_DT); acc -= SIM_DT; n++; if (G.pend || G.over) { acc = 0; break; } }
+    if (n >= 10) acc = 0;
+    needRender = true;
+    saveT += dt; if (saveT > 6) { saveT = 0; saveNow(); }
+  }
+  drainEvents();
+  updateCam(dt);
+  updateHUD();
+  if (needRender || drag || gesture) { needRender = false; render(now); }
+}
+
+/* ---------- start ---------- */
+resize();
+const saved = Store.get('save', null);
+if (saved && Core.load(saved)) {
+  setPaused(true); cam.snap = true; updateHUD(); computeView();
+  if (G.pend) showUpgrade();
+} else {
+  Store.del('save'); showMenu();
+}
+lastFrame = performance.now();
+requestAnimationFrame(frame);
+window.SpitsDebug = { Core, get paused() { return paused; }, setPaused, startGame, cam, view };
+
+/* ---------- service worker (offline) ---------- */
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  const hadController = !!navigator.serviceWorker.controller; let reloading = false;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadController || reloading) return; reloading = true; saveNow(); location.reload(); });
+}
+})();
+</script>
+</body>
+</html>
